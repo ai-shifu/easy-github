@@ -63,12 +63,18 @@ When the user chooses changes to use, include a safe local update unless they re
 3. **Update safely.** Switch only from a safe task branch to the verified local target. Require that the local target equals or is an ancestor of the verified tip. Preserve the staged and unstaged portions of unrelated edits. Protect ignored files and disable automatic stashing even when configured locally. Use `git checkout --no-guess --no-overwrite-ignore <target>` and `git merge --ff-only --no-overwrite-ignore --no-autostash <verified-tip>`. Recheck the preserved edits and staging after each step. Stop on local divergence, a target already in use elsewhere or any unexpected result.
 4. **Prove the result.** Recheck the current folder, branch, HEAD, local target and live remote tip against that exact commit. Check the index and actual files against it, including untracked effects. Verify the chosen outcomes and absence of excluded changes with targeted checks. A clean status, a successful command or another checkout alone is insufficient. Report what landed, what is still available and what the user can see here. If blocked or different, say so plainly and give the smallest safe next step.
 
+### When unfinished edits block an update
+
+Name the affected work and say what has already changed on GitHub. If a separate save is safe, offer “Save these edits separately on this computer, then update” or “Leave this folder as it is for now”. Wait for a choice. Deferral leaves the checkout, index and saved work untouched.
+
+Only with explicit permission, save the agreed edits locally. For edits to existing regular files, use `git stash create` only if **all** tracked edits are in scope and safe to store. Give the result a unique local name with `git stash store -m <label> <id>`. Verify the saved ID, original HEAD, index and working contents against the originals before moving any edits aside. Stop for intervening changes, path collisions or an unverifiable save. Restore both layers of only those exact paths to their original HEAD, then repeat all update checks. Never sweep in untracked or ignored files, upload, auto-apply or drop the save. Tell the user how to find it by name, including if the update stalls. If preservation is uncertain, leave the work in place.
+
 ## Git in the current project
 
 - **Look first.** Use the intended folder and project rules. Check the repository root, branch and relevant changes, including staged, unstaged and untracked files. Answer status, history and comparison questions read-only, using the host's diff view. A clean working tree alone says nothing about upload status.
 - **Save locally.** Follow the project's branch policy. Only commit the requested changes. Review the actual staged content and exclude credentials, generated clutter and unrelated work. Preserve others' staging and edits. If changes overlap and cannot be separated safely, ask which to include. Verify the commit and remaining changes. Saving locally grants no permission to push.
 - **Undo or switch.** Identify the precise commit, files or branch and check for work that could be lost. If the user means the assistant's last edit, use its own undo capabilities. Never assume the last edit equals the last commit. Prefer a revert commit for shared history. Preserve unrelated and uncommitted changes. Stop for ambiguous targets, conflicts or possible loss. Never silently reset, clean, force-push or rewrite history.
-- **Update.** Check the remote and upstream before syncing. Fast-forward only when safe. If histories diverge, preserve both sides and explain the choice. Verify the result after a write.
+- **Update.** Check the remote and upstream before syncing. Fast-forward only when safe. Use the unfinished edits choices above for local collisions. If histories diverge, preserve both sides and explain the choice. Verify the result after a write.
 
 ## Existing Easy GitHub records
 

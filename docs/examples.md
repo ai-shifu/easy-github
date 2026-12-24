@@ -26,7 +26,9 @@
 
 > Does the project I have open match what I picked? Just check for now.
 
-> Bring this folder up to date if it's safe. Keep my unfinished work.
+> Save those unfinished edits separately on this computer, then update this folder. Tell me how to find my edits later.
+
+> Leave this folder as it is for now.
 
 ## When you want to go back
 
