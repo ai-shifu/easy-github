@@ -119,6 +119,27 @@ class BakeryTests(unittest.TestCase):
         self.assertIn("Personal draft", Path(reopened["preview"]).read_text())
         self.assertFalse((self.skill / "scripts/__pycache__").exists())
 
+    def test_git_managed_home_can_use_an_independent_practice_library(self):
+        subprocess.run(["git", "init", "-q", str(self.home)], check=True, env=self.env)
+        self.skill = ROOT / "skills/easy-github"
+        self.assertEqual(self.invoke("bakery", error=True)["error"]["code"], "library_in_repository")
+        self.assertFalse(self.library.exists())
+        self.assertEqual(self.invoke("bakery", "--library", self.home / "nested",
+                                     error=True)["error"]["code"], "library_in_repository")
+        self.assertFalse((self.home / "nested").exists())
+        self.skill = self.home / ".codex/skills/easy-github"
+        library = self.home.parent / "My bakery lessons"
+        opening = self.cli(ROOT / "scripts/install_skill.py", "--target", "codex", "--bakery",
+                           "--library", library)["bakery"]
+        self.assertEqual(opening["source"], str(library / "Bakery"))
+        self.assertEqual(opening["state"], str(library / "Bakery.handoff"))
+        self.assertEqual(self.invoke("bakery", "--library", library)["work_id"], opening["work_id"])
+        self.work = opening["work_id"]
+        self.source = Path(opening["source"])
+        result = self.task("export", "--version", opening["versions"][0]["id"])
+        self.assertEqual(Path(result["destination"]), library / "Exports/Bakery")
+        self.assertFalse(self.library.exists())
+
     def test_unknown_folder_and_links_are_never_replaced(self):
         self.skill = ROOT / "skills/easy-github"
         self.source.mkdir(parents=True)

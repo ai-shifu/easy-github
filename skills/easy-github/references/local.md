@@ -12,6 +12,8 @@ python3 "<skill-directory>/scripts/local.py" bakery --lang en --tool "<current-t
 
 Use `--lang zh-CN` for Chinese. No project path is needed. This creates or reopens the practice task in `~/Easy GitHub/Bakery` with history next to it. Reopening keeps the existing draft and content language. Reuse the returned `source`, `work_id`, `attempt`, `workspace` and `preview`. Only edit `workspace`. Never overwrite an unrelated folder or reset an existing sample. A temporary self-test is separate.
 
+If the home folder belongs to a Git project or the default location is occupied, preserve existing files. Use a user-selected location outside any project. Append `--library "<absolute-practice-folder>"` to the installer with `--bakery` or to `local.py bakery`. Its parent must exist. Remember this location for reopening. The original, history and default `Exports` folder all stay there.
+
 ## Choose the right files
 
 Use the open project folder unless the user named another. An original subfolder is a selection in its own right. A managed draft has one history for the entire draft. On `draft_subfolder`, explain this scope and offer to open the full draft or start from the corresponding original subfolder. Never broaden the selection silently. Ask for the project folder only if it is missing or ambiguous. Only files already saved to disk can be copied.

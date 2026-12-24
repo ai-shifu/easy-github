@@ -287,13 +287,25 @@ class LocalVersions(Prototype):
                 return result
 
 
-def bakery(language, tool):
+def bakery(language, tool, library=None):
     """Create an editable sample once. Reopening must not reset the user's work."""
-    library = Path.home().resolve() / "Easy GitHub"
+    library = library.expanduser() if library is not None else Path.home().resolve() / "Easy GitHub"
+    if not library.is_absolute() or not library.name or ".." in library.parts or library.is_symlink():
+        raise PrototypeError("sample_conflict", "Choose a full path to a separate practice folder.")
+    library = library.resolve()
+    if any(os.path.lexists(p / ".git") for p in (library, *library.parents)):
+        raise PrototypeError("library_in_repository", "The practice folder is inside a Git project. "
+                             "Use --library with an absolute location outside any project.")
+    scripts = Path(__file__).resolve().parent
+    skill = scripts.parent if scripts.name == "scripts" else scripts
+    if library.is_relative_to(skill) or any(
+            p.name.casefold().endswith(".handoff") or p.name.casefold() == ".git"
+            for p in (library, *library.parents)):
+        raise PrototypeError("sample_conflict", "Keep the bakery outside the Skill and project history.")
     source = library / "Bakery"
     history = library / "Bakery.handoff"
     conflict = "Keep the existing folder at " + str(source) + ". Choose another project or move it first."
-    if library.is_symlink() or source.is_symlink() or history.is_symlink():
+    if source.is_symlink() or history.is_symlink():
         raise PrototypeError("sample_conflict", conflict)
     manager = LocalVersions(history)
     if os.path.lexists(source) or os.path.lexists(history):
@@ -340,7 +352,7 @@ def run(args):
     if args.command == "bakery":
         if args.source or args.state:
             raise PrototypeError("invalid_sample", "The bakery has its own folder. Omit --source and --state.")
-        return bakery(args.lang, args.tool)
+        return bakery(args.lang, args.tool, args.library)
     info = find_folder(args.source or Path("."), args.state)
     store = LocalVersions(Path(info["state"]))
     if args.command == "inspect":
@@ -375,6 +387,7 @@ def main():
         command = commands.add_parser(name)
         if name == "bakery":
             command.add_argument("--tool", default="local")
+            command.add_argument("--library", type=Path, help="Practice folder outside any Git project")
         else:
             command.add_argument("--work", required=True)
         if name != "history":

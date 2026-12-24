@@ -37,6 +37,8 @@
 4. 成功后核对 `status`（`installed`、`upgraded` 或 `unchanged`）、`example.status=passed`。用户要面包房时，还要核对 `bakery.status`（`created` 或 `resumed`），检查 `bakery.preview` 对应的文件，给用户可点击的链接和一句可以尝试的修改。保留安装版本和路径供查询。后续按[本机版本指南](../../skills/easy-github/references/zh-CN/local.md)修改、生成新预览和导出。
 5. 单独确认当前会话能否使用技能。`host_discovery=codex_cli_verified` 只说明新启动的 Codex 命令行工具找到了技能。Claude Code、自定义安装位置或无法确认时会返回 `unverified`。需要时提示按上文新开对话。只清理自己创建的临时仓库。
 
+用户主目录本身属于 Git 项目，或默认位置已被占用时，保留原状。用用户选定的项目外位置，在安装命令（带 `--bakery`）或 `local.py bakery` 后加 `--library "<练习文件夹绝对路径>"`。上级目录应已存在。保存这个位置供下次继续使用。原件、历史和默认导出目录 `Exports` 都在这里。
+
 ## 手动安装
 
 ### 从仓库安装

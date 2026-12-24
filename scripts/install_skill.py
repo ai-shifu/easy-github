@@ -342,10 +342,12 @@ def _codex_discovered(directory, timeout=5):
         return False
 
 
-def _open_bakery(directory, language, tool):
+def _open_bakery(directory, language, tool, library=None):
     """Use only the installed, verified package. Keep the editable sample after self-test."""
     command = [sys.executable, "-E", "-S", "-B", str(directory / "scripts/local.py"),
                "bakery", "--lang", language, "--tool", tool]
+    if library is not None:
+        command.extend(["--library", str(library)])
     try:
         result = subprocess.run(command, capture_output=True, encoding="utf-8")
         report = json.loads(result.stdout)
@@ -370,8 +372,11 @@ def main():
                         help="Install or upgrade a recognized, unchanged release and run the local example")
     parser.add_argument("--bakery", action="store_true",
                         help="Include --try-it, then create or reopen your editable bakery page")
+    parser.add_argument("--library", type=Path, help="Practice folder outside any Git project (with --bakery)")
     parser.add_argument("--lang", choices=("en", "zh-CN"), default="en")
     args = parser.parse_args()
+    if args.library is not None and not args.bakery:
+        parser.error("--library requires --bakery")
     result = {}
     try:
         if args.try_it or args.bakery:
@@ -390,7 +395,7 @@ def main():
                 result["prompt"] = command + " Show me the example."
             if args.bakery:
                 tool = args.target or ("local" if args.dest else "codex")
-                result["bakery"] = _open_bakery(directory, args.lang, tool)
+                result["bakery"] = _open_bakery(directory, args.lang, tool, args.library)
                 result["prompt"] = ("把面包房网页的大标题改成“欢迎光临”。" if args.lang == "zh-CN"
                                     else "Change the bakery page heading to “Welcome”.")
         else:

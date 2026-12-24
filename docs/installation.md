@@ -37,6 +37,8 @@ To continue later, send `$easy-github Open my bakery example.` in Codex or `/eas
 4. On success, check `status` (`installed`, `upgraded` or `unchanged`), `example.status=passed` and, when requested, `bakery.status` (`created` or `resumed`). Verify the file at `bakery.preview`. Give the user a clickable link and an edit to try. Keep the installed version and path available. Follow [local versions](../skills/easy-github/references/local.md) for edits, fresh previews and exports.
 5. Check whether this session can use the Skill. `host_discovery=codex_cli_verified` confirms discovery by a newly launched Codex CLI only. Claude Code, custom destinations and inconclusive checks return `unverified`. If needed, offer the new-chat instruction above. Clean up only your temporary checkout.
 
+If the home folder belongs to a Git project or the default location is occupied, preserve existing files. Use a user-selected location outside any project. Append `--library "<absolute-practice-folder>"` to the installer with `--bakery` or to `local.py bakery`. Its parent must exist. Remember this location for reopening. The original, history and default `Exports` folder all stay there.
+
 ## Manual installation
 
 ### From the repository
