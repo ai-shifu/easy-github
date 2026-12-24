@@ -4,7 +4,7 @@
 
 ## When you asked for several changes
 
-> Are the changes ready? Tell me what changed for each one and which ones I can keep separately.
+> Keep my original numbers. What's ready, what still needs work and what can I keep separately?
 
 > I only want the last change. Can it work on its own? Just tell me for now.
 
@@ -12,7 +12,7 @@
 
 > Look through the feedback. Fix the issues that apply, then check the changes again. Leave unrelated suggestions for later.
 
-> What's fixed? What still needs someone else's approval?
+> What did you fix? Which suggestions did you skip, and why? What's still waiting for approval?
 
 ## When you decide what to keep
 
