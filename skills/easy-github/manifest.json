@@ -1,9 +1,9 @@
 {
   "name": "easy-github",
-  "version": "0.9.5",
+  "version": "0.9.6",
   "files_sha256": {
     "LICENSE": "a2a4694a1b299cc2058d2136215a36e64ee531846f8dac275ce6f984c34a08cd",
-    "SKILL.md": "8536c5236364f9dc8569a8f6533eefd02c4b1fc443d8f6f207f7da11a8fe5a08",
+    "SKILL.md": "b4e699a830eb58e2c5e161c6807be448bc71aefe45d2a00e3528180995b30073",
     "agents/openai.yaml": "695b629c2204d0e2bdbaefa3d9336b716fb3b12dc026954a5b3dfdf2ffd2a4f5",
     "references/coders.md": "1a275bb787a8441242c95eefea95b7c154783a2e307c77cfbc569a2553d4c125",
     "references/github.md": "4073e677b7338917ba3fe57ea0de96990a517661e4702dba8c7129a037444648",
@@ -12,7 +12,7 @@
     "references/zh-CN/coders.md": "0dde9014c83c3c62ec2f83a93cdd84829f9f1c6128022e6941362fb7ddc078dd",
     "references/zh-CN/github.md": "398260c5f827b46ea2fe720b895a4c6d52692dfb6193737944179fb0b9f259fb",
     "references/zh-CN/local.md": "d2a4adcc7532a7dc550d5c7261988279bf1efed31a0d042b52bfa806d50ce861",
-    "references/zh-CN/skill.md": "56c92d6b4b56c63061f4a350a29f0b84b4d15cd9de77426330a284afc17e9c75",
+    "references/zh-CN/skill.md": "f9d1b76dea47e49fdf422f90cbcc24f6b1a98757fd8d188caf027bbe492f58f3",
     "references/zh-CN/workflow.md": "06d77f9e4ac9f2683ef300954ba2c4480116bf3fba8b5e66422dca9491685f6c",
     "scripts/coders.py": "7f0a00d74888f865f176ef8b05d1632a4f5884c69b41969d10ce3b8240ba938b",
     "scripts/export_files.py": "7725a38cdd9aea322ee1667efc89018a84433d652f6a77113493b301384073b0",

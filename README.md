@@ -25,7 +25,7 @@ Open your project and say what you want to change. If it's your first time savin
 
 > Keep the first and third changes. Leave the second one as it was.
 
-Your assistant keeps the second change for later and checks that your project on this computer matches your choice. If updating could overwrite your work, it stops and tells you what's still different.
+Your assistant keeps the second change for later and checks the project on this computer. If unfinished edits are in the way, you can wait or, when safe, save them separately here before updating.
 
 You can also undo a change later.
 
