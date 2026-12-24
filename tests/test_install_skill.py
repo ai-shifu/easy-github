@@ -270,6 +270,18 @@ print(json.dumps({"id": request["id"], "result": {"data": [{"cwd": cwd, "skills"
         self.assertEqual(script.read_text(), changed)
         self.assertFalse(self.codex.exists())
 
+    def test_no_replace_rename_support_is_checked_before_installing_or_upgrading(self):
+        with patch.object(sys, "platform", "linux"), patch("ctypes.CDLL", return_value=object()):
+            with self.assertRaisesRegex(InstallError, "renameat2"):
+                _install_for_example(None, self.codex)
+            self.assertFalse(self.codex.parent.exists())
+            self.codex.mkdir(parents=True)
+            previous = self.codex / "SKILL.md"
+            previous.write_text("previous")
+            with self.assertRaisesRegex(InstallError, "renameat2"):
+                _install_for_example(None, self.codex)
+            self.assertEqual(previous.read_text(), "previous")
+
     def test_unsupported_or_unknown_git_version_stops_before_installation(self):
         git = self.home / "git"
         for version in ("git version 2.30.9", "unknown"):

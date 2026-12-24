@@ -41,7 +41,9 @@ To continue later, send `$easy-github Open my bakery example.` in Codex or `/eas
 
 ### From the repository
 
-Use a UTF-8 terminal on macOS or Linux. No additional Python packages are required. Native Windows is unsupported. In a new folder outside your projects, check the version on `main`.
+Use a UTF-8 terminal on macOS or Linux. Native Windows is unsupported. Safe export uses Python's built-in `ctypes` and a system library that provides `renameat2` on Linux or `renameatx_np` on macOS. Guided installation checks this before writing files. No additional Python packages are required.
+
+In a new folder outside your projects, check the version on `main`.
 
 ```bash
 git clone https://github.com/ai-shifu/easy-github.git

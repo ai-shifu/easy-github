@@ -217,6 +217,16 @@ def _upgrade(destination, version, payloads):
 def _install_for_example(target, dest):
     if sys.platform not in ("darwin", "linux") or sys.version_info < (3, 11):
         raise InstallError("Use Python 3.11 or later on macOS or Linux, then try again.")
+    # The guided self-test exports a folder. Check for the same no-replace
+    # operation as export_files before installing or swapping any files.
+    operation = "renameatx_np" if sys.platform == "darwin" else "renameat2"
+    try:
+        import ctypes
+        getattr(ctypes.CDLL(None), operation)
+    except (AttributeError, ImportError, OSError) as error:
+        raise InstallError(
+            f"Safe export requires Python ctypes and system support for {operation}. "
+            "Use a supported system. The installation was left unchanged.") from error
     try:
         git = subprocess.run(["git", "--version"], check=True, capture_output=True, timeout=10)
     except (OSError, subprocess.SubprocessError) as error:

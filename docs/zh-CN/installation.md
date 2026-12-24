@@ -41,7 +41,9 @@
 
 ### 从仓库安装
 
-请在 macOS 或 Linux 上使用 UTF-8 终端。无需额外安装 Python 包，不支持原生 Windows。在项目之外的新目录里，先查看 `main` 上的版本。
+请在 macOS 或 Linux 上使用 UTF-8 终端，不支持原生 Windows。为防止导出时覆盖已有文件夹，程序使用 Python 自带的 `ctypes`，并要求系统库提供 `renameat2`（Linux）或 `renameatx_np`（macOS）。引导安装会在写入文件前检查这项支持。无需额外安装 Python 包。
+
+在项目之外的新目录里，先查看 `main` 上的版本。
 
 ```bash
 git clone https://github.com/ai-shifu/easy-github.git
