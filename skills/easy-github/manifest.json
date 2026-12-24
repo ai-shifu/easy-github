@@ -7,14 +7,14 @@
     "agents/openai.yaml": "8f5fcb9a09d1096bec3df0bbec7c68995c44cd5c6dc9849a1d45ccdf4b0a4f39",
     "references/coders.md": "cb1fd00af652c6cfad3c407cbbcc85660b837e8478c669f099692ed488147691",
     "references/github.md": "6455e9768e868d1826fe65adb735d140c946730e355ea3eea7856a302fb3c693",
-    "references/workflow.md": "d35f6d65098db2a6557bbdbe1aec4c6dc9bfda323b90fbb5cdd59b64f5445fb6",
+    "references/workflow.md": "58bc3320b7afb10f924dc57ce87bb0b3a0efc69303624e3d809394ce8ff8f366",
     "references/zh-CN/coders.md": "47877f7f57196a24777f22fa7fe2e6d68421474dc9184ab54d8564758a18f694",
     "references/zh-CN/github.md": "88466d3e7967c282173e2d0e5849943f6bad89852e9f9f37649db07523996455",
     "references/zh-CN/skill.md": "6a494c3c9b912c657a24e330d4688bba28d680187b47338bead8bb55890d28a7",
-    "references/zh-CN/workflow.md": "1557a6c8023ccf99d182f060cf9a4f8a41ca9f3cbf04037a09210dbcb7057642",
+    "references/zh-CN/workflow.md": "1256ca1ac97659e93eb73844eec0bb2fc71743b368f076bc7d94015983827999",
     "scripts/coders.py": "7f0a00d74888f865f176ef8b05d1632a4f5884c69b41969d10ce3b8240ba938b",
     "scripts/github_live.py": "e9f78953c45c6bd0058c2242bae607c6b9a827b6643301b1e5a8226b6f5f843a",
-    "scripts/newgit.py": "15861b1ce7984b0b0a6146359798ccbb69df510624bfb72e0e8a9b87992ae436",
+    "scripts/newgit.py": "43c4b6c49733d72dd8dff84e0f21e45b9537f910610b04b15eb9db3648bec225",
     "scripts/try_it.py": "98eb1819a6d041bf0aa495e4fb077805495d3451142a0b631e97accdf4d8ab08"
   },
   "runtime_source": "Development sources live in prototype/; rebuild with scripts/package_skill.py."

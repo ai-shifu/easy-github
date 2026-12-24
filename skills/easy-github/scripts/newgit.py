@@ -97,6 +97,8 @@ def locate(directory: Path, state: Path | None = None):
         tasks = []
         for key, item in data["works"].items():
             expected = state / "workspaces" / f"{key}-a{item['attempt']}"
+            if workspace and expected != root:
+                continue  # Only the open task is relevant when resuming from its folder.
             if (key != item["id"] or expected.parent != state / "workspaces"
                     or str(expected) != item["workspace"] or state_path(expected) != expected):
                 raise ValueError

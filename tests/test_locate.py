@@ -131,6 +131,18 @@ class LocateTests(unittest.TestCase):
         self.assertEqual(resumed["tasks"][0]["attempt"], 2)
         self.assertFalse(workspace.with_name(workspace.name + ".handoff").exists())
 
+    def test_resume_a_valid_task_even_if_another_workspace_was_replaced(self):
+        manager = Prototype.initialize(self.project, self.state)
+        first = manager.start("local", "fixture", "first")
+        second = manager.start("local", "fixture", "second")
+        replaced = Path(first["workspace"])
+        replaced.rename(self.root / "retained")
+        replaced.symlink_to(self.project, target_is_directory=True)
+        result = self.locate(Path(second["workspace"]), self.state)
+        self.assertEqual(result["work_id"], second["id"])
+        self.assertEqual([task["title"] for task in result["tasks"]], ["second"])
+        self.locate(replaced, self.state, error="invalid_state")
+
     def test_link_loops_in_state_paths_report_structured_errors(self):
         loop = self.root / "loop"
         loop.symlink_to(loop, target_is_directory=True)
