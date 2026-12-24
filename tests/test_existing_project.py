@@ -76,7 +76,11 @@ class ExistingProjectTests(unittest.TestCase):
         self.assertEqual(result["example"]["status"], "passed")
         self.assertEqual(set(self.home.iterdir()), {self.source, self.home / ".codex"})
         first = self.begin()
-        page = Path(first["workspace"]) / "index.html"
+        start = self.task("history")
+        guard = self.task("before-edit", "--attempt", "1", "--fingerprint", start["fingerprint"], "--handoff")
+        self.assertEqual(guard["status"], "protected")
+        self.assertEqual(guard["version"], first["original"])
+        page = Path(guard["workspace"]) / "index.html"
         self.assertEqual(page.read_text(), self.original)
         self.assertFalse((page.parent / ".env").exists())
         original_preview = self.preview(self.task("preview", "--lang", "zh-CN"), "项目主页")
@@ -87,8 +91,10 @@ class ExistingProjectTests(unittest.TestCase):
         fresh = self.preview(changed, "项目介绍")
         saved = self.task("save", "--attempt", "1", "--label", "介绍版", "--handoff", "--lang", "zh-CN")
         named = self.preview(saved, "项目介绍")
+        self.task("before-edit", "--attempt", "1", "--fingerprint", saved["fingerprint"], "--handoff")
         page.write_text(self.original.replace("项目主页", "最近更新"))
         late = self.task("edited", "--attempt", "1", "--lang", "zh-CN")
+        self.assertEqual(late["before_edit"], saved["version"]["id"])
         later = self.preview(late, "最近更新")
         stale = self.task("export", "--version", "draft", "--attempt", "1", "--handoff",
                           "--fingerprint", changed["fingerprint"], error=True)

@@ -177,10 +177,11 @@ dt{color:#126756;font-weight:600}dd{margin:0;user-select:all}
 <script nonce="@NONCE@">
 const el=s=>document.querySelector(s), {title,versions,selected,generated_at}=JSON.parse(el('#data').textContent);
 const zh=document.documentElement.lang==='zh-CN', t=(en,cn)=>zh?cn:en;
-const names={original:t('Original','原件'),saved:t('Saved','留存版'),backup:t('Before restore','恢复前备份'),draft:t('Draft','当前草稿')};
+const names={original:t('Original','原件'),saved:t('Saved','留存版'),checkpoint:t('Before edit','修改前自动保存'),
+  backup:t('Before restore','恢复前备份'),draft:t('Draft','当前草稿')};
 const frame=el('iframe'), text=el('pre'), menu=el('select'), nav=el('nav');
 document.title=title+' · Easy GitHub';el('h1').textContent=title;
-el('#mode').textContent=t('Local preview · Read only','本地预览 · 仅供查看');
+el('#mode').textContent=t('File comparison · Read only','文件对比 · 仅供查看');
 const timestamp=el('time');
 timestamp.dateTime=generated_at;
 timestamp.textContent=t('Generated ','生成于 ')+new Date(generated_at).toLocaleString(document.documentElement.lang,

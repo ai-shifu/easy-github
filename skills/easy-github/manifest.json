@@ -1,27 +1,27 @@
 {
   "name": "easy-github",
-  "version": "0.3.1",
+  "version": "0.4.0",
   "files_sha256": {
     "LICENSE": "a2a4694a1b299cc2058d2136215a36e64ee531846f8dac275ce6f984c34a08cd",
-    "SKILL.md": "ad73eeda01213e861f8ef2a10828258a76b076dbf4d21a0bc43c8caad2245ec3",
-    "agents/openai.yaml": "e29d30edab9a6971031dd682d5a976cd1876f9311856a7d121b27e0a1fde2957",
+    "SKILL.md": "8b71d4bba9969fd613caa0fbde2ee69af013e800ed30247c23c5a75c80b3a09d",
+    "agents/openai.yaml": "3ddbfbb85b715e42fd39e36c2c9cc763346a4ebcfe3105f935bfff9b356c3171",
     "references/coders.md": "cb1fd00af652c6cfad3c407cbbcc85660b837e8478c669f099692ed488147691",
     "references/github.md": "6455e9768e868d1826fe65adb735d140c946730e355ea3eea7856a302fb3c693",
-    "references/local.md": "6e1b7e654b3b73b555498a3b33713ffefe1e41a963250c61b2ca16cbc11d7f77",
+    "references/local.md": "82e79a8db1dc3fe79aa09f7343e5ae2414f2542ab851f57c039590d3486aacf0",
     "references/workflow.md": "43e4146245cfd91956ea53cb588a262277d5dcc6c9b2b94dafe336b57e0c7c39",
     "references/zh-CN/coders.md": "47877f7f57196a24777f22fa7fe2e6d68421474dc9184ab54d8564758a18f694",
     "references/zh-CN/github.md": "88466d3e7967c282173e2d0e5849943f6bad89852e9f9f37649db07523996455",
-    "references/zh-CN/local.md": "edd933d12f5a62d9d0c1c61a08d76bd02dc52a916b3f12b4e1f7e0e36943a7aa",
-    "references/zh-CN/skill.md": "4df007e80bd1ab15ec2a03fcdfafd13e36ab82627d2cba20c9e876ef96058185",
+    "references/zh-CN/local.md": "30290ce22e291da3e827a366910356686f9d0f907ae31223ecd73960f8ea4945",
+    "references/zh-CN/skill.md": "53fd12a10a2c2a79c6ce7656fa241f15e562634b7431989bcc815144ebef196b",
     "references/zh-CN/workflow.md": "66c89c3eaf589a6a5a4d5a036bc3883e6eb1568a4305fe4418ecce071a98b831",
     "scripts/coders.py": "7f0a00d74888f865f176ef8b05d1632a4f5884c69b41969d10ce3b8240ba938b",
     "scripts/export_files.py": "7725a38cdd9aea322ee1667efc89018a84433d652f6a77113493b301384073b0",
     "scripts/folder_files.py": "0cc0f4ceb24ac4df87d9ef78cddce7b11b69192fbc1fdbddfe9bfa7ea0f699d4",
     "scripts/github_live.py": "e9f78953c45c6bd0058c2242bae607c6b9a827b6643301b1e5a8226b6f5f843a",
-    "scripts/local.py": "4fc7951dcaf02629cd461f62e00fb7e9576828183106834b1feac38f82f8358e",
+    "scripts/local.py": "ba78616baf40664889b23ece0e686710db9389d7b7abec7c934d9f792b0dff47",
     "scripts/newgit.py": "d26a7f2e793f924180bb1f2eca74b0871ce683669c42dee1c422622c1034f445",
-    "scripts/try_it.py": "72569b1b2a3461675a283ea5a85b948a98dc912e1499d07dc1b274c7e632e0c5",
-    "scripts/version_view.py": "4c0dabf79af8562159e3cc3d6a086549c99faa2320e61eb1df37aa42be3ae81a"
+    "scripts/try_it.py": "39317351625e785789eacaec83f65383b4582bc952e16c9cb5bc46713a904294",
+    "scripts/version_view.py": "e9b53f7f3f6302de140e5dffc8acb750b3305c88d88ec11466c5f56fc989af56"
   },
   "runtime_source": "Development sources live in prototype/; rebuild with scripts/package_skill.py."
 }

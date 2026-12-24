@@ -2,47 +2,35 @@
 
 [English](README.md) | [简体中文](README.zh-CN.md)
 
-**Let AI edit a copy of your project.** Compare the changes, keep the versions you like and go back whenever you want. Your original files stay where they are.
+**Keep a way back when AI edits your project.** Tell your coding assistant what you want to do. Easy GitHub uses Git to protect your work and helps you prepare changes for review.
 
-## Start with your project
+## Install
 
-Save your files and open the **project folder** in Codex or Claude Code on Mac or Linux. An ordinary folder works. You can get started without learning Git, signing in to GitHub or typing commands.
-
-Send this message to your assistant.
+In Codex or Claude Code on Mac or Linux, send this message.
 
 ```text
-Install or update Easy GitHub 0.3.1 from https://github.com/ai-shifu/easy-github and run its self-test.
-Check the project I have open. Tell me which files you would copy or skip. Leave everything as it is for now.
+Install or update Easy GitHub from https://github.com/ai-shifu/easy-github and run its self-test.
 ```
 
-Check that the assistant found the right folder and included your latest work. If it can't tell which folder you mean, select the one you want. [Installation help](docs/installation.md)
+[Installation help](docs/installation.md) · [Everyday requests](docs/examples.md)
 
-## Try a change
+## Work as usual
 
-Tell the assistant what you'd like to change in a copy. For a document, you might say “Shorten the opening paragraph in a copy. Keep the facts and show me both versions.”
+Save your files and open your project folder. An ordinary folder works. You can keep local versions without a GitHub account.
 
-**Open the latest preview link** to compare the original with the draft. Then ask for whatever you need.
+Ask your assistant to **use Easy GitHub** with your next request. If you already described the change, just say “Use Easy GitHub for that.” Your coding tool works in a copy. Before each round of edits through the Skill, the assistant makes sure the current files in scope can be restored. You don't have to name or save each version yourself.
 
-- “Save this version as ‘Short’.”
-- “Try a more conversational opening.”
-- “Go back to ‘Short’.” The assistant backs up the current draft first.
-- “Export ‘Short’ to a new folder and show me where it is.”
+| Say | What happens |
+|---|---|
+| “What changed?” | Compare the files with the previous version. |
+| “Undo that last change.” | Back up the draft and restore the files from before that edit. |
+| “Give me this version.” | Put the selected files in a new folder, leaving the original alone. |
+| “Pick up where I left off.” | Reopen the original project to resume a draft, even in a new chat. |
 
-You can export any saved version without switching drafts. Exporting keeps the original in place and publishes nothing. [See the full workflow](docs/examples.md)
+Keep the original and its separate `.handoff` history folder in place. Only files saved to disk and included in the copy are protected. Edits outside the Skill are not monitored. Check exports for private files before sharing.
 
-## Continue later
+## Work with others
 
-Open the same folder and say `$easy-github Pick up where I left off.` In Claude Code, start with `/easy-github`. Keep the original and its separate `.handoff` history folder in place.
+Ask to prepare a change for review, compare two people's changes or check what passed. Local saves never upload your files. GitHub writes require explicit authorization and currently support only [designated private test repositories](skills/easy-github/references/github.md). The Skill cannot approve on your behalf or merge changes.
 
-A new copy uses files saved on your computer. It skips common credential files, caches, logs and ignored files. Check the export before sharing. Keep previews and history private. Each preview shows text and static HTML as they were when the link was created. Test running applications separately.
-
-<details>
-<summary>Teamwork and development</summary>
-
-This is a prototype, v0.3.1. Your coding tool makes the edits. Easy GitHub keeps versions, finds tasks and prepares handoffs. GitHub writes are limited to private `newgit-integration-*` test repositories. The Skill can create and update PRs and post AI review comments. It cannot merge, approve on someone's behalf or authenticate local participants.
-
-[Skill instructions](skills/easy-github/SKILL.md) · [Coding tools and permissions](skills/easy-github/references/coders.md) · [Development and tests](CONTRIBUTING.md)
-
-</details>
-
-[MIT license](LICENSE)
+[Skill instructions](skills/easy-github/SKILL.md) · [Coding tools and permissions](skills/easy-github/references/coders.md) · [Development and tests](CONTRIBUTING.md) · [MIT license](LICENSE)

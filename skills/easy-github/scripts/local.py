@@ -184,6 +184,7 @@ class LocalVersions(Prototype):
                           "invalid_version", "Restored files did not match the saved version.")
         result = self._new_attempt(work, base, work.get("onto_delivery_id"), populate=populate)
         work["active_version"] = version["id"]
+        work.pop("before_edit", None)
         return result
 
     def begin(self, info, fingerprint, title, tool):
@@ -251,6 +252,28 @@ class LocalVersions(Prototype):
         with self._task(info, work_id, attempt) as (_, work, root):
             return self._view(work, root, preview, selected, language)
 
+    def before_edit(self, info, work_id, attempt, handoff, fingerprint):
+        """Protect exactly the inspected draft before returning it to the coding tool."""
+        self._require(handoff, "handoff_required", "Stop writing to this draft before starting another edit.")
+        with self._task(info, work_id, attempt) as (data, work, root):
+            version = next((v for v in reversed(work["versions"]) if v["fingerprint"] == fingerprint), None)
+            with tempfile.TemporaryDirectory(dir=self.state) as scratch:
+                # A previously saved copy needs verification but no staging or new commit.
+                folder = Path(scratch)
+                report = scan(root, None if version else folder)
+                self._require(report["fingerprint"] == fingerprint, "draft_changed",
+                              "The draft changed. Check it again before editing.")
+                if version:
+                    self._verified_commit(version)
+                else:
+                    version = self._version(work, folder, report, "checkpoint", "")
+            # A later named save or a reused version can put this anywhere in history.
+            if work.get("before_edit") != version["id"]:
+                work["before_edit"] = version["id"]
+                self._save(data)
+            return {"status": "protected", "version": version, "workspace": str(root),
+                    "attempt": attempt, "excluded": report["excluded"]}
+
     def _view(self, work, root, preview, selected, language):
         work_id = work["id"]
         with tempfile.TemporaryDirectory(dir=self.state) as scratch:
@@ -263,7 +286,7 @@ class LocalVersions(Prototype):
             rows = [dict(v) for v in versions] + [dict(id="draft", kind="draft",
                     label="", created_at="", fingerprint=report["fingerprint"])]
             result = {"title": work["title"], "work_id": work_id, "workspace": str(root),
-                      "fingerprint": report["fingerprint"],
+                      "fingerprint": report["fingerprint"], "before_edit": work.get("before_edit"),
                       "attempt": work["attempt"], "versions": rows, "draft_matches": matches,
                       "excluded": report["excluded"]}
             if preview:
@@ -317,6 +340,8 @@ def run(args):
         return {**info, **scan(Path(info["root"]))}
     if args.command == "begin":
         return store.begin(info, args.fingerprint, args.title, args.tool)
+    if args.command == "before-edit":
+        return store.before_edit(info, args.work, args.attempt, args.handoff, args.fingerprint)
     if args.command in ("history", "preview", "edited"):
         return store.history(info, args.work, args.command != "history", getattr(args, "version", None),
                              getattr(args, "lang", "en"), attempt=getattr(args, "attempt", None))
@@ -341,22 +366,23 @@ def main():
     begin.add_argument("--fingerprint", required=True)
     begin.add_argument("--title", required=True)
     begin.add_argument("--tool", required=True)
-    for name in ("history", "preview", "edited", "save", "restore", "export"):
+    for name in ("history", "before-edit", "preview", "edited", "save", "restore", "export"):
         command = commands.add_parser(name)
         command.add_argument("--work", required=True)
-        if name != "history":
+        if name not in ("history", "before-edit"):
             command.add_argument("--lang", choices=["en", "zh-CN"], default="en")
         if name in ("preview", "restore", "export"):
             command.add_argument("--version", required=name != "preview")
-        if name in ("edited", "save", "restore", "export"):
+        if name in ("before-edit", "edited", "save", "restore", "export"):
             command.add_argument("--attempt", type=int, required=name != "export")
-        if name in ("save", "restore", "export"):
+        if name in ("before-edit", "save", "restore", "export"):
             command.add_argument("--handoff", action="store_true")
         if name == "save":
             command.add_argument("--label", required=True)
         if name == "export":
             command.add_argument("--dest", type=Path)
-            command.add_argument("--fingerprint")
+        if name in ("before-edit", "export"):
+            command.add_argument("--fingerprint", required=name == "before-edit")
     try:
         args = parser.parse_args()
         result = run(args)

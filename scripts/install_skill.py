@@ -26,6 +26,7 @@ KNOWN_MANIFESTS = {
     "0.1.4": "58c4bc9cfac308fdd82f4e3bcf2e8b31eb9ded30b61167485e74a029d262ec77",  # 6526e85
     "0.2.0": "4fa27ddbffb216e8e5b8b9b45b650243b5973ff6435d1f9f8a6046e87999e832",  # ff96577
     "0.3.0": "438335d2ee1a6cfa6f801810f3a76dfaa1984ffa92d1413ef23dd2b776cba51e",  # 0fa5792
+    "0.3.1": "a05b3ab825d8156645d58058da1934a41d96cf7bbadd981624549f3d2058acd7",  # 071fef1
 }
 
 
@@ -373,9 +374,9 @@ def main():
                 result["next_step"] = "Refresh your skills or open a new session if Easy GitHub isn't listed."
             if not args.dest:
                 command = "/easy-github" if args.target == "claude" else "$easy-github"
-                prompt = ("检查当前项目，告诉我会复制和跳过哪些文件。先别改动。"
+                prompt = ("检查当前项目能否在本机保留版本，先别改动。"
                           if args.lang == "zh-CN" else
-                          "Check my open project. Show me which files you would copy or skip before editing.")
+                          "Check my open project. Can I keep local versions here? Leave the files unchanged.")
                 result["prompt"] = f"{command} {prompt}"
         else:
             result = install(destination=destination_for(args.target, args.dest))

@@ -1,7 +1,7 @@
 ---
 name: easy-github
 license: MIT
-description: Work on a copy of an existing project folder. Preview changes, save or restore versions, resume a draft and export a chosen version. Use for requests like 在副本里改, 保留原件, 继续上次的修改, 留一版, 恢复上一版 or 导出这一版, and for explicit team handoffs, reviews and test PRs. Business coding stays with the user's tool. GitHub writes support private test repositories only.
+description: Use Git and GitHub in plain language for an existing project. Protect work before edits, compare or undo changes, resume a draft, export files, check PRs or prepare a review. Use for requests like 用 Easy GitHub, 保留原件, 刚才改了什么, 撤回这次修改, 继续上次的修改 or 看看审查进度. The user's coding tool edits the project. GitHub writes are limited to private test repositories.
 ---
 
 # Easy GitHub
@@ -12,14 +12,17 @@ Speak the user's language. Preserve machine identifiers, paths, commands and use
 
 Resolve scripts from the **directory containing this SKILL.md** and call them by absolute path. Keep state, drafts and evidence outside the installation. Requirements are macOS or Linux, Python 3.11+, Git 2.31+ and a UTF-8 locale. Explain a missing prerequisite without silently installing other software.
 
-## First conversation
+## Follow the user's intent
 
-- Use the open project unless the user picked another folder. Never default to the installer's working directory. If the project is unclear, ask the user to select their existing project folder. Read [local versions](references/local.md) and run `inspect`. A regular folder works without setting up Git.
-- If the user just invoked the Skill, summarize the selection and ask what they want to change or continue. To resume, match an existing task and read `history`. For a new copy, use `begin` with the inspected files saved on disk, including uncommitted changes. Installation alone never starts a task.
-- For an installation self-test, run `python3 "<skill-directory>/scripts/try_it.py"` only if the installer has not already checked it. Require exit zero and `status=passed`. The check uses temporary files and cleans them up. It leaves the user's project untouched.
-- **After every edit**, finish with `edited` and send the new clickable preview without waiting for a request. After `save` or `restore`, use the fresh preview in its result. Old links do not refresh. Verify the new draft and explain where the previous one was kept. Personal versions stay local.
-- For “take it with me”, “export” or “give me the files”, use `export` for the requested saved version or verified current draft. Link the new folder and its entry page if present. Tell the user what to open and whether anything was skipped. Keep history private. Never infer publishing permission from an export.
-- Ask only for missing information. Reuse the task title, tool, latest attempt and paths the manager can find. Let the coding tool edit only the returned workspace. Do not make the user move files, open a terminal or repeat their request elsewhere.
+The user decides what to build. Their coding tool does the work. Handle Git and GitHub mechanics, preserve recoverable versions and explain the outcome. Use the request already in the conversation. Never invent requirements, choose product behavior, propose a sample task, or require a tutorial. Ask only when a missing decision affects the target, scope, conflicting changes or authorization.
+
+- **Install only.** Do not scan or copy the project. If the installer did not run its self-test, run `python3 "<skill-directory>/scripts/try_it.py"` and require exit zero and `status=passed`. Report readiness briefly. Keep version numbers, paths and fixture data for diagnostics. Continue an accompanying work request without asking the user to repeat it.
+- **Check only.** Use the open project or the folder the user named, never the installer checkout. If unclear, ask which existing project to use. For personal copies, read [local versions](references/local.md) and run `inspect` or `history`. For an existing Git repository or PR, use read-only Git or GitHub tools to check the requested changes, checks or reviews. A lookup needs no new copy, commit, push or comment. Surface relevant omissions or risks. List every file only on request.
+- **Edit with protection.** Follow [local versions](references/local.md). For a new task, `begin` in the original folder creates a copy of files on disk, including uncommitted edits. For continuing work find the matching draft. Before **each** assisted edit, verify writers have stopped, read `history` and run `before-edit`. Proceed only on `status=protected`. Hand the returned `workspace` and unchanged user request to the coding tool. On failure leave the files alone and explain why.
+- **Compare or undo.** After editing, run `edited`. Explain what changed and link the new file comparison. This static view cannot verify a running application. For “undo that edit”, resolve `history.before_edit` in the same task and restore that exact version. Never guess based on list position. A restore keeps the current draft as a backup. Use the fresh comparison returned by `save` or `restore`.
+- **Take the files.** Use `export` for the chosen version or verified draft, without requiring a named save. Link the new folder and entry file if present. Mention relevant exclusions, private content and where to resume. A local copy, save, restore or export grants no permission to publish anything.
+
+Handle paths, IDs, branch names and commands yourself. Keep local saves separate from GitHub. For a request outside the supported write scope, explain the limit and preserve the local work.
 
 ## Explicit team handoffs
 

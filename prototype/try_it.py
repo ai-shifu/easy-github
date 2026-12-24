@@ -20,16 +20,19 @@ def example(root):
 
     info = find_folder(source, root / "original.handoff")
     project = LocalVersions(Path(info["state"]))
-    task = project.begin(info, scan(source)["fingerprint"], "Change the homepage title", "simulation")
+    task = project.begin(info, scan(source)["fingerprint"], "Local version check", "simulation")
     draft = Path(task["workspace"]) / title.name
     if draft.read_bytes() != title.read_bytes():
         raise ValueError("The working copy did not match the original.")
     draft.write_text("Welcome\n", encoding="utf-8")
     info = find_folder(source, project.state)
-    saved = project.save_or_restore(info, task["id"], task["attempt"], handoff=True, label="Welcome")
+    saved = project.before_edit(info, task["id"], task["attempt"], handoff=True,
+                                fingerprint=scan(draft.parent)["fingerprint"])
     draft.write_text("Draft\n", encoding="utf-8")
 
     preview = project.history(info, task["id"], preview=True)
+    if preview["before_edit"] != saved["version"]["id"]:
+        raise ValueError("Could not find the version from before the edit.")
     page = Path(preview["preview"]).read_text(encoding="utf-8")
     if not all(json.dumps(text + "\n") in page for text in ("Hello", "Welcome", "Draft")):
         raise ValueError("The preview did not include all three titles.")

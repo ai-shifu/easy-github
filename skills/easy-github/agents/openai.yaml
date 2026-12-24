@@ -1,4 +1,4 @@
 interface:
   display_name: "Easy GitHub"
-  short_description: "Edit a project copy, save versions and export the result"
-  default_prompt: "Use $easy-github to check the project I have open. Tell me which files would go into a copy and whether I have a draft I can continue. Leave my originals untouched."
+  short_description: "Keep changes recoverable with Git and prepare reviews"
+  default_prompt: "Use $easy-github to check my open project and find any work I can resume. Leave my files unchanged."

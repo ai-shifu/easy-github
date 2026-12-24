@@ -15,7 +15,7 @@ import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
 NAME = "easy-github"
-VERSION = "0.3.1"
+VERSION = "0.4.0"
 RUNTIMES = ("newgit.py", "coders.py", "github_live.py", "try_it.py",
             "folder_files.py", "version_view.py", "local.py", "export_files.py")
 STATIC = (
