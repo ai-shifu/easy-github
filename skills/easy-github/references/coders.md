@@ -2,7 +2,7 @@
 
 English | [简体中文](zh-CN/coders.md) · [Skill instructions](../SKILL.md)
 
-The Skill manages handoffs. The user's chosen coding tool still writes business code and resolves conflicts. If the user is already working in a coding tool, give it the workspace and task returned by the program directly. **Using the Skill does not require launching another CLI.**
+This reference applies only to the team prototype. Use the current coding assistant for the actual work. Do not start an external CLI unless the user requests it.
 
 A handoff should include the work intent, permitted change scope, absolute workspace path, base version, work ID, attempt, project validation instructions, and the requirement to stop writing and return control to the management program when finished. A repair task also needs the returned `context_file`. If the tool can only read its assigned directory, embed the necessary context in the prompt instead of expanding its file access.
 

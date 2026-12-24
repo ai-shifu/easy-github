@@ -1,4 +1,4 @@
 interface:
   display_name: "Easy GitHub"
-  short_description: "Keep changes recoverable with Git and prepare reviews"
-  default_prompt: "Use $easy-github to check my open project and find any work I can resume. Leave my files unchanged."
+  short_description: "Use Git and check GitHub pull requests in plain language"
+  default_prompt: "Use $easy-github to check Git status in this project and explain what has not been committed. Leave everything unchanged."

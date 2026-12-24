@@ -8,9 +8,9 @@
 请从 https://github.com/ai-shifu/easy-github 安装或更新 Easy GitHub，并完成自检。
 ```
 
-安装和自检不会修改你的项目。保存文件，打开项目文件夹，按平时的方式说出需求，加一句“用 Easy GitHub”。[查看日常用法](examples.md)
+安装不会修改你的项目。照常做项目，需要 Git 时再让助手查查哪些改动还没提交，或[说出其他 Git 需求](examples.md)。
 
-如果助手找不到技能，刷新技能列表或在同一项目下新开一个对话。可以在 Codex 里说 `$easy-github 检查当前项目`，在 Claude Code 里说 `/easy-github 检查当前项目`。
+如果助手找不到技能，刷新技能列表或在同一项目下新开一个对话。可以在 Codex 里说 `$easy-github 只查看当前项目的 Git 状态`，在 Claude Code 里说 `/easy-github 只查看当前项目的 Git 状态`。
 
 ## 给安装助手的操作步骤
 
@@ -23,14 +23,14 @@
    | Codex | `python3 scripts/install_skill.py --target codex --try-it --lang zh-CN` |
    | Claude Code | `python3 scripts/install_skill.py --target claude --try-it --lang zh-CN` |
 
-4. 核对退出码、`status`（`installed`、`upgraded` 或 `unchanged`）和 `example.status=passed`。自检使用临时文件，结束后自动清理。另行确认当前会话能否使用技能。`host_discovery=codex_cli_verified` 只说明新启动的 Codex 命令行工具找到了技能。Claude Code、自定义安装位置或无法确认时会返回 `unverified`。
-5. 简要说明是否已安装、是否能用，有问题时告诉用户下一步。版本号、内部路径和自检样本只在排错或用户询问时展示。仅安装时不扫描项目、不创建任务。若同一请求还包含工作需求，回到用户选中的项目，按[本机版本指南](../../skills/easy-github/references/zh-CN/local.md)继续，不让用户重复。只清理本次创建的临时仓库。
+4. 核对退出码、`status`（`installed`、`upgraded` 或 `unchanged`）和 `example.status=passed`。自检在临时仓库中验证 Git 提交、对比和恢复，结束后自动清理。另行确认当前会话能否使用技能。`host_discovery=codex_cli_verified` 只说明新启动的 Codex 命令行工具找到了技能。Claude Code、自定义安装位置或无法确认时会返回 `unverified`。
+5. 简要说明是否已安装、是否能用，有问题时告诉用户下一步。版本号、内部路径和自检样本只在排错或用户询问时展示。仅安装时不扫描项目、不创建任务。若同一请求还包含工作需求，回到用户选中的项目继续处理。只有涉及 Git 或 GitHub 的操作才使用[技能说明](../../skills/easy-github/references/zh-CN/skill.md)。只清理本次创建的临时仓库。
 
 ## 手动安装
 
 ### 从仓库安装
 
-请在 macOS 或 Linux 上使用 UTF-8 终端，不支持原生 Windows。为防止导出时覆盖已有文件夹，程序使用 Python 自带的 `ctypes`，并要求系统库提供 `renameat2`（Linux）或 `renameatx_np`（macOS）。引导安装会在写入文件前检查这项支持。无需额外安装 Python 包。
+请在 macOS 或 Linux 上使用 UTF-8 终端，不支持原生 Windows。自动升级和从旧版历史中单独取回文件时，需要 Python 自带的 `ctypes` 和系统提供的 `renameat2`（Linux）或 `renameatx_np`（macOS）。无需额外安装 Python 包。
 
 在项目外的目录下载仓库，再按上表选择对应的安装命令。
 

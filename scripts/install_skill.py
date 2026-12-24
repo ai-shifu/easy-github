@@ -27,6 +27,7 @@ KNOWN_MANIFESTS = {
     "0.2.0": "4fa27ddbffb216e8e5b8b9b45b650243b5973ff6435d1f9f8a6046e87999e832",  # ff96577
     "0.3.0": "438335d2ee1a6cfa6f801810f3a76dfaa1984ffa92d1413ef23dd2b776cba51e",  # 0fa5792
     "0.3.1": "a05b3ab825d8156645d58058da1934a41d96cf7bbadd981624549f3d2058acd7",  # 071fef1
+    "0.4.0": "672f69bef18b5c0b21c54d372805f2f5fa7ff93b2c5b01b4603cf295ea18567a",  # 94aff5e
 }
 
 
@@ -177,6 +178,16 @@ def _upgrade(destination, version, payloads):
             or not _matches(destination, original)):
         raise InstallError(refusal)
 
+    # Only upgrades need an atomic directory exchange. Check before staging.
+    operation = "renameatx_np" if sys.platform == "darwin" else "renameat2"
+    try:
+        import ctypes
+        getattr(ctypes.CDLL(None), operation)
+    except (AttributeError, ImportError, OSError) as error:
+        raise InstallError(
+            f"Safe upgrades require Python ctypes and system support for {operation}. "
+            "The installation was left unchanged.") from error
+
     # Stage on the same volume, outside the host's skills search path.
     parent = destination.parent.resolve(strict=True)
     root = parent.parent if parent.name == "skills" else parent
@@ -219,16 +230,6 @@ def _upgrade(destination, version, payloads):
 def _install_for_example(target, dest):
     if sys.platform not in ("darwin", "linux") or sys.version_info < (3, 11):
         raise InstallError("Use Python 3.11 or later on macOS or Linux, then try again.")
-    # The guided self-test exports a folder. Check for the same no-replace
-    # operation as export_files before installing or swapping any files.
-    operation = "renameatx_np" if sys.platform == "darwin" else "renameat2"
-    try:
-        import ctypes
-        getattr(ctypes.CDLL(None), operation)
-    except (AttributeError, ImportError, OSError) as error:
-        raise InstallError(
-            f"Safe export requires Python ctypes and system support for {operation}. "
-            "Use a supported system. The installation was left unchanged.") from error
     try:
         git = subprocess.run(["git", "--version"], check=True, capture_output=True, timeout=10)
     except (OSError, subprocess.SubprocessError) as error:
@@ -265,8 +266,7 @@ def _install_for_example(target, dest):
 
 
 def _run_example(directory):
-    # Ignore Python environment and site customizations, but allow try_it.py
-    # to import the sibling newgit.py from the verified installation.
+    # Ignore Python environment and site customizations.
     try:
         run = subprocess.run([sys.executable, "-E", "-S", "-B", str(directory / "scripts" / "try_it.py")],
                              capture_output=True, encoding="utf-8", timeout=60)
@@ -374,9 +374,9 @@ def main():
                 result["next_step"] = "Refresh your skills or open a new session if Easy GitHub isn't listed."
             if not args.dest:
                 command = "/easy-github" if args.target == "claude" else "$easy-github"
-                prompt = ("检查当前项目能否在本机保留版本，先别改动。"
+                prompt = ("检查当前项目的 Git 状态，告诉我哪些改动还没提交，先别改动。"
                           if args.lang == "zh-CN" else
-                          "Check my open project. Can I keep local versions here? Leave the files unchanged.")
+                          "Check Git status in this project. What is uncommitted? Leave everything unchanged.")
                 result["prompt"] = f"{command} {prompt}"
         else:
             result = install(destination=destination_for(args.target, args.dest))

@@ -2,35 +2,27 @@
 
 [English](README.md) | [简体中文](README.zh-CN.md)
 
-**Keep a way back when AI edits your project.** Tell your coding assistant what you want to do. Easy GitHub uses Git to protect your work and helps you prepare changes for review.
+**Use Git and GitHub in plain language from Codex or Claude Code.** Keep working in your project as usual. When you need version control, describe what you want to save, undo or check.
 
 ## Install
 
-In Codex or Claude Code on Mac or Linux, send this message.
+On Mac or Linux, send this message to your coding assistant.
 
 ```text
 Install or update Easy GitHub from https://github.com/ai-shifu/easy-github and run its self-test.
 ```
 
-[Installation help](docs/installation.md) · [Everyday requests](docs/examples.md)
+## In your project
 
-## Work as usual
-
-Save your files and open your project folder. An ordinary folder works. You can keep local versions without a GitHub account.
-
-Ask your assistant to **use Easy GitHub** with your next request. If you already described the change, just say “Use Easy GitHub for that.” Your coding tool works in a copy. Before each round of edits through the Skill, the assistant makes sure the current files in scope can be restored. You don't have to name or save each version yourself.
-
-| Say | What happens |
+| Try saying | What the assistant does |
 |---|---|
-| “What changed?” | Compare the files with the previous version. |
-| “Undo that last change.” | Back up the draft and restore the files from before that edit. |
-| “Give me this version.” | Put the selected files in a new folder, leaving the original alone. |
-| “Pick up where I left off.” | Reopen the original project to resume a draft, even in a new chat. |
+| “What changes haven't I saved in Git?” | Checks the current project and shows changes using your assistant's usual tools. |
+| “Save just this fix in Git. Keep it on my computer.” | Checks what would be included and commits only the requested changes locally. |
+| “Undo my last commit but keep today's edits.” | Checks which commit you mean and protects later work before undoing it. |
+| “Has my GitHub pull request passed its checks?” | Checks the latest changes and reports test results and review status separately. |
 
-Keep the original and its separate `.handoff` history folder in place. Only files saved to disk and included in the copy are protected. Edits outside the Skill are not monitored. Check exports for private files before sharing.
+You can use Git locally without a GitHub account. Installation leaves the project alone. Editing, previews and file delivery stay with your usual assistant. Easy GitHub does not save every edit automatically.
 
-## Work with others
+GitHub writes need explicit authorization and are currently limited to [designated private test repositories](skills/easy-github/references/github.md). The Skill never approves or merges pull requests.
 
-Ask to prepare a change for review, compare two people's changes or check what passed. Local saves never upload your files. GitHub writes require explicit authorization and currently support only [designated private test repositories](skills/easy-github/references/github.md). The Skill cannot approve on your behalf or merge changes.
-
-[Skill instructions](skills/easy-github/SKILL.md) · [Coding tools and permissions](skills/easy-github/references/coders.md) · [Development and tests](CONTRIBUTING.md) · [MIT license](LICENSE)
+[Installation help](docs/installation.md) · [More Git requests](docs/examples.md) · [Contributing](CONTRIBUTING.md) · [MIT license](LICENSE)

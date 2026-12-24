@@ -8,9 +8,9 @@ Open Codex or Claude Code on Mac or Linux and send this message.
 Install or update Easy GitHub from https://github.com/ai-shifu/easy-github and run its self-test.
 ```
 
-Installation and the self-test leave your project alone. Save your files, open your project folder and add “Use Easy GitHub” to your usual request. [See everyday requests](examples.md).
+Installation leaves your project alone. Keep working as usual. When you need Git, ask your assistant to check what is uncommitted or [describe another Git operation](examples.md).
 
-If the Skill doesn't appear, refresh the Skills list or open a new chat with the same project. Try `$easy-github Check my open project.` in Codex or `/easy-github Check my open project.` in Claude Code.
+If the Skill doesn't appear, refresh the Skills list or open a new chat with the same project. Try `$easy-github Check Git status without changing anything.` in Codex or `/easy-github Check Git status without changing anything.` in Claude Code.
 
 ## Instructions for the assistant
 
@@ -23,14 +23,14 @@ If the Skill doesn't appear, refresh the Skills list or open a new chat with the
    | Codex | `python3 scripts/install_skill.py --target codex --try-it` |
    | Claude Code | `python3 scripts/install_skill.py --target claude --try-it` |
 
-4. Check the exit code, `status` (`installed`, `upgraded` or `unchanged`) and `example.status=passed`. The self-test cleans up its temporary files. Verify discovery in this session separately. `host_discovery=codex_cli_verified` covers only a newly started Codex CLI. Claude Code, custom locations and inconclusive checks return `unverified`.
-5. Briefly report installation and availability, and the next step if needed. Keep release numbers, internal paths and self-test data for troubleshooting or explicit questions. Installation alone never scans a project or starts a task. If the same request includes work, return to the user's project and follow [local versions](../skills/easy-github/references/local.md) without asking them to repeat it. Clean up only the temporary checkout you created.
+4. Check the exit code, `status` (`installed`, `upgraded` or `unchanged`) and `example.status=passed`. The self-test verifies a local Git commit, diff and restore in a temporary repository, then removes it. Verify discovery in this session separately. `host_discovery=codex_cli_verified` covers only a newly started Codex CLI. Claude Code, custom locations and inconclusive checks return `unverified`.
+5. Briefly report installation and availability, and the next step if needed. Keep release numbers, internal paths and self-test data for troubleshooting or explicit questions. Installation alone never scans a project or starts a task. Return to the user's project for any accompanying work. Follow the [Skill instructions](../skills/easy-github/SKILL.md) only for Git or GitHub operations. Clean up only the temporary checkout you created.
 
 ## Manual installation
 
 ### From the repository
 
-Use a UTF-8 terminal on macOS or Linux. Native Windows is unsupported. Safe export uses Python's built-in `ctypes` and a system library that provides `renameat2` on Linux or `renameatx_np` on macOS. Guided installation checks this before writing files. No additional Python packages are required.
+Use a UTF-8 terminal on macOS or Linux. Native Windows is unsupported. Automatic upgrades and file retrieval from older Easy GitHub history use Python's built-in `ctypes` and require `renameat2` on Linux or `renameatx_np` on macOS. No additional Python packages are required.
 
 Download the repository outside your project and run the command for your app from the table above.
 
