@@ -9,7 +9,8 @@
 把这句话发给编程助手。
 
 ```text
-请用你自己的方式，从 https://github.com/ai-shifu/easy-github/tree/main/skills/easy-github 安装或更新 Easy GitHub。
+请帮我安装 Easy GitHub。
+https://github.com/ai-shifu/easy-github/tree/main/skills/easy-github
 ```
 
 ## 在自己的项目里用

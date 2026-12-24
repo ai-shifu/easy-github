@@ -9,7 +9,8 @@
 Send this message to your coding assistant.
 
 ```text
-Install or update Easy GitHub from https://github.com/ai-shifu/easy-github/tree/main/skills/easy-github using your usual method.
+Please install Easy GitHub.
+https://github.com/ai-shifu/easy-github/tree/main/skills/easy-github
 ```
 
 ## In your project
