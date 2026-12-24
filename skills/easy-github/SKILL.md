@@ -16,11 +16,19 @@ Before planning work in a project, identify the repository and affected paths. R
 
 **When a project rule conflicts with this Skill, follow the project rule.** Use the defaults below only for gaps. This applies to the workflow, branch and base, commit format, PR language, title, body, draft status, checks, reviews and merge method. Follow the project's own scoping rules. If applicable rules still conflict, clarify only the decision that blocks progress. A template or instruction file does not grant account access or authorize unrelated actions.
 
-## Code changes go through pull requests
+## Start in the user's project
 
 Use the current assistant's authorized Git and GitHub tools. Leave implementation, testing, previews and file delivery to Codex, Claude Code or the current host. Keep questions read-only and local-only work local. If publication is unavailable or outside the task's authorization, report what remains local.
 
-1. **Plan before editing.** Check the repository, working tree, current branch, upstream, intended base and open PRs. Use a task branch and a ready, non-draft PR by default. Never push directly to the default branch. Reuse an open PR only for the same outcome and intended branches.
+Installation alone leaves the project untouched. On the first change request, check the original folder, enclosing repository, current branch, local edits, upstream and existing destinations. Reuse the intended setup. Check account, permissions, visibility and open PRs only as needed. Never silently adopt a parent folder, replace a remote or publish to a guessed account.
+
+If setup is missing, ask once about only the missing permission. For example, “May I save this version on your computer and upload the project to a new private GitHub repository under your account? You can also keep it local.” Honor existing consent or a local-only choice. Use the host's sign-in flow when needed. Never ask for credentials in chat. Resolve an ambiguous owner or name clash before creating anything.
+
+With permission, initialize only the intended folder if needed. Check ignore rules, sensitive files, staging and commit identity. Preserve the pre-edit version separately from requested changes. Before any first upload check the included history too. For a new private destination verify ownership, privacy and emptiness before importing the approved baseline. Respect branch restrictions. Verify the remote baseline before opening PRs. If setup stalls, keep safe local progress and resume from verified state.
+
+## Code changes go through pull requests
+
+1. **Plan before editing.** Remember the original working folder, verified repository, final target branch and starting commit for this task. Use a task branch and a ready, non-draft PR by default. Never push changes directly to the default branch. Reuse an open PR only for the same outcome and intended branches.
 2. **One outcome per PR.** Could a reviewer accept, test and revert one change independently? Give it its own branch from the project base and its own PR, even when several fixes share a file or a request. Keep the code, tests, docs and required generated files for one outcome together. A PR may contain several commits. Fix feedback on that outcome in the same PR. Split unrelated findings out.
 3. **Stack only real dependencies.** If B requires A, branch B from A's current head and target A's branch. Link the parent PR and state the landing order. Verify that B's diff contains only B. When A changes or lands, recheck affected PRs in order. Retarget as needed. After a squash merge, changing the target alone can bring A back into the diff. If so, isolate B's changes on the new base without overwriting anyone's work. Verify the incremental diff, rerun relevant checks and refresh the PR.
 
@@ -36,7 +44,6 @@ Use the current assistant's authorized Git and GitHub tools. Leave implementatio
 ## Git in the current project
 
 - **Look first.** Use the intended folder and project rules. Check the repository root, branch and relevant changes, including staged, unstaged and untracked files. Answer status, history and comparison questions read-only, using the host's diff view. A clean working tree alone says nothing about upload status.
-- **Start tracking.** If the folder has no repository, explain this simply. Initialize only when the user wants Git tracking there. Check for a parent repository, ignored files and sensitive data before the first commit. Never expand to a parent project silently.
 - **Save locally.** Follow the project's branch policy. Only commit the requested changes. Review the actual staged content and exclude credentials, generated clutter and unrelated work. Preserve others' staging and edits. If changes overlap and cannot be separated safely, ask which to include. Verify the commit and remaining changes. Saving locally grants no permission to push.
 - **Undo or switch.** Identify the precise commit, files or branch and check for work that could be lost. If the user means the assistant's last edit, use its own undo capabilities. Never assume the last edit equals the last commit. Prefer a revert commit for shared history. Preserve unrelated and uncommitted changes. Stop for ambiguous targets, conflicts or possible loss. Never silently reset, clean, force-push or rewrite history.
 - **Update.** Check the remote and upstream before syncing. Fast-forward only when safe. If histories diverge, preserve both sides and explain the choice. Verify the result after a write.
