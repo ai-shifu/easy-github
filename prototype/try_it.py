@@ -56,13 +56,16 @@ def main():
     for key in list(os.environ):
         if key.startswith("GIT_"):
             del os.environ[key]
-    os.environ.update(GIT_CONFIG_GLOBAL=os.devnull, GIT_CONFIG_NOSYSTEM="1",
-                      GIT_ATTR_NOSYSTEM="1", GIT_TEMPLATE_DIR="", GIT_ALLOW_PROTOCOL="file")
+    os.environ.update(GIT_CONFIG_NOSYSTEM="1", GIT_ATTR_NOSYSTEM="1",
+                      GIT_TEMPLATE_DIR="", GIT_ALLOW_PROTOCOL="file")
     sys.dont_write_bytecode = True
     from newgit import Prototype, PrototypeError
 
     try:
         with tempfile.TemporaryDirectory(prefix="easy-github-example-") as directory:
+            # Git reads per-user ignore and attributes files even when the
+            # global config file is disabled. Give it a clean home as well.
+            os.environ.update(HOME=directory, XDG_CONFIG_HOME=directory)
             result = example(Path(directory), Prototype)
     except (OSError, ValueError, PrototypeError) as error:
         return fail("example_failed", str(error))

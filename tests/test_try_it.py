@@ -47,6 +47,15 @@ class FirstExampleTests(unittest.TestCase):
         self.assertFalse((self.root / ".git").exists())
         self.assertFalse((self.root / "index").exists())
 
+    def test_example_ignores_global_ignore_rules_and_attributes(self):
+        config = self.root / "personal" / "git"
+        config.mkdir(parents=True)
+        (config / "ignore").write_text("*.txt\n")
+        (config / "attributes").write_text("*.txt export-ignore\n")
+        code, report = self.invoke(XDG_CONFIG_HOME=str(config.parent))
+        self.assertEqual(code, 0, report)
+        self.assertEqual(report["delivered"], "Welcome")
+
     def test_missing_git_and_failed_git_do_not_report_success_or_leave_files(self):
         code, report = self.invoke(PATH=str(self.root))
         self.assertNotEqual(code, 0)
