@@ -1,4 +1,4 @@
 interface:
   display_name: "Easy GitHub"
-  short_description: "Use Git and check GitHub pull requests in plain language"
-  default_prompt: "Use $easy-github to check Git status in this project and explain what has not been committed. Leave everything unchanged."
+  short_description: "Follow project rules, split changes and keep PRs current"
+  default_prompt: "Use $easy-github to check the project rules and Git status. How would you split these changes into PRs? Leave everything unchanged."
