@@ -10,17 +10,16 @@
 
 英文文档是维护基线。简体中文译本位于 `README.zh-CN.md`、`CONTRIBUTING.zh-CN.md`、`docs/zh-CN/` 和 `skills/easy-github/references/zh-CN/`。请保持语言切换和相对链接有效。修改行为或操作说明时，同时更新两种语言，保留一致的能力边界、验证要求和事实区分。
 
-欢迎贡献更多语言的译本。沿用现有的 locale 命名和目录布局，为每份译本链接对应的英文来源，并把 Skill 参考文档译本加入 `scripts/package_skill.py` 的明确文件清单。只保留一个顶层 `SKILL.md` 入口，避免安装另一语言时产生重复 Skill。命令、ID、JSON 字段和状态值保留原拼写，用读者的语言解释含义。
+编程助手直接安装 [Skill 目录](skills/easy-github/)。直接编辑 `SKILL.md`、[简体中文译本](skills/easy-github/references/zh-CN/skill.md) 和 `agents/openai.yaml`，只保留一个入口。命令、ID 和用户内容保持原样。新增译本时，链接对应的英文原文并更新[目录检查](tests/test_skill_directory.py)。
 
-## 修改源码与验证
+## 验证
 
-运行源码位于 `prototype/`。Skill 内的 `scripts/` 是生成副本，修改源码或 Skill 内容后重新构建，不分别维护两份实现：
+Skill 无需构建。贡献者使用 Python 和 Git 运行离线检查。
 
 ```bash
-python3 scripts/package_skill.py
 python3 -m unittest discover -s tests -v
 ```
 
-测试使用临时 Git 仓库与模拟传输，不需要 GitHub 凭据或模型服务。对真实工具或 GitHub 的联调需明确选择测试仓库，并保留精确版本与实际执行证据；不要把模拟测试描述为真人审核或真实外部 AI 执行。
+检查安装目录是否只包含预期文件，两份 `LICENSE` 是否一致。恢复链接要指向固定、完整且兼容的版本。不得绕过归档适配器对测试仓库、交付记录和精确版本的校验。
 
-请保持 `LICENSE` 与 Skill 内的许可证一致，不提交凭据、个人运行日志或工作状态目录。新增能力应有针对实际行为的检查，特别是版本绑定、旧候选拒绝和原工作目录保留。
+离线测试使用临时仓库和模拟响应。不要提交凭据、个人日志或工作状态。区分模拟、真人评审和外部 AI 实际执行。真实联调只能使用明确指定的测试仓库，并核对涉及的精确提交。
