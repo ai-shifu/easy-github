@@ -26,17 +26,18 @@ def git_in(repo):
     return git
 
 
+def instructions(guide, operation, placeholder):
+    pattern = rf"`git {operation} ((?:--[a-z-]+ )+)<{placeholder}>`"
+    flags, = re.findall(pattern, guide.read_text(encoding="utf-8"))
+    return shlex.split(flags)
+
+
 class SkillSyncTests(unittest.TestCase):
     def test_fast_forward_preserves_partial_staging_with_autostash_enabled(self):
         for guide in (SKILL / "SKILL.md", SKILL / "references/zh-CN/skill.md"):
             with self.subTest(guide=guide), tempfile.TemporaryDirectory() as directory:
                 repo = Path(directory)
                 git = git_in(repo)
-
-                def instructions(operation, placeholder):
-                    pattern = rf"`git {operation} ((?:--[a-z-]+ )+)<{placeholder}>`"
-                    flags, = re.findall(pattern, guide.read_text(encoding="utf-8"))
-                    return shlex.split(flags)
 
                 git("init", "-b", "release")
                 git("config", "merge.autoStash", "true")
@@ -54,8 +55,8 @@ class SkillSyncTests(unittest.TestCase):
                 note.write_bytes(b"also unstaged")
 
                 for command in (
-                    ("checkout", *instructions("checkout", "target"), "release"),
-                    ("merge", *instructions("merge", "verified-tip"), tip),
+                    ("checkout", *instructions(guide, "checkout", "target"), "release"),
+                    ("merge", *instructions(guide, "merge", "verified-tip"), tip),
                 ):
                     git(*command)
                     self.assertEqual(git("show", ":note"), b"staged")
@@ -77,6 +78,11 @@ class SkillSyncTests(unittest.TestCase):
                 git("add", "page", ".gitignore")
                 git("commit", "-m", "test: create baseline")
                 original = git("rev-parse", "HEAD")
+                git("switch", "-c", "incoming")
+                page.write_bytes(b"selected")
+                git("commit", "-am", "test: update the same file")
+                tip = git("rev-parse", "HEAD").decode().strip()
+                git("switch", "-c", "task", "release")
                 page.write_bytes(b"prior edit")
                 git("stash", "push", "-m", "prior")
                 prior = git("rev-parse", "refs/stash")
@@ -96,8 +102,20 @@ class SkillSyncTests(unittest.TestCase):
                 self.assertEqual(git("show", saved + ":page"), page.read_bytes())
                 self.assertEqual(len(git("rev-list", "--parents", "-1", saved).split()), 3)
                 self.assertEqual(git("ls-tree", "--name-only", saved), b".gitignore\npage\n")
+                # Storing a save does not remove the original overlap.
+                self.assertEqual(git("diff", "--name-only", "HEAD", tip), b"page\n")
+                self.assertEqual(git("diff", "--name-only", "HEAD"), b"page\n")
                 git("restore", "--source=HEAD", "--staged", "--worktree", "--", "page")
                 self.assertEqual(page.read_bytes(), b"before")
+                self.assertEqual(git("diff", "--name-only", "HEAD"), b"")
+                self.assertEqual(git("diff", "--cached", "--name-only"), b"")
+                git("checkout", *instructions(guide, "checkout", "target"), "release")
+                git("merge", *instructions(guide, "merge", "verified-tip"), tip)
+                self.assertEqual(page.read_bytes(), b"selected")
+                self.assertEqual(git("rev-parse", "refs/stash").decode().strip(), saved)
+
+                # Separately exercise recovery on the original version.
+                git("switch", "task")
                 git("stash", "apply", "--index", saved)
                 self.assertEqual(git("show", ":page"), b"staged")
                 self.assertEqual(page.read_bytes(), b"also unstaged")

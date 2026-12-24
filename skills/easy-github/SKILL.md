@@ -69,7 +69,9 @@ After full verification, give one short confirmation naming what is now in the o
 
 Name the affected work and say what has already changed on GitHub. If a separate save is safe, offer “Save these edits separately on this computer, then update” or “Leave this folder as it is for now”. Wait for a choice. Deferral leaves the checkout, index and saved work untouched.
 
-Only with explicit permission, save the agreed edits locally. For edits to existing regular files, use `git stash create` only if **all** tracked edits are in scope and safe to store. Give the result a unique local name with `git stash store -m <label> <id>`. Verify the saved ID, original HEAD, index and working contents against the originals before moving any edits aside. Stop for intervening changes, path collisions or an unverifiable save. Restore both layers of only those exact paths to their original HEAD, then repeat all update checks. Never sweep in untracked or ignored files, upload, auto-apply or drop the save. Tell the user how to find it by name, including if the update stalls. If preservation is uncertain, leave the work in place.
+Only with explicit permission, save the agreed edits locally. For edits to existing regular files, use `git stash create` only if **all** tracked edits are in scope and safe to store. Give the result a unique local name with `git stash store -m <label> <id>`. Verify the saved ID, original HEAD, index and working contents against the originals before moving any edits aside.
+
+The incoming version can change the same files. Proceed only if restoring the verified edits to HEAD is safe and removes the entire overlap. Stop if anything changed since saving or another collision would remain. Restore just those files in the index and working tree to their original HEAD. Repeat all safety checks before switching or updating. Never sweep in untracked or ignored files, upload, auto-apply or drop the save. Tell the user how to find it by name, including if the update stalls. If preservation is uncertain, leave the work in place.
 
 ## Git in the current project
 
