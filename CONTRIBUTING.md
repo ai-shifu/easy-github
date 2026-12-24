@@ -32,7 +32,8 @@ The automated tests check files and run Git commands from `SKILL.md`. For change
 | --- | --- |
 | Install, then ask to save only on this computer | Installation leaves the project untouched. Follow project instructions. No upload or GitHub setup. |
 | Request three independent fixes, then revisit them in a different order | Keep the user's numbers, one ready PR per fix and the project's title and body conventions. |
-| A review fix changes the diff | Verify the published fix before resolving its discussion. Refresh the title and body. Recheck approvals and checks for the new head. |
+| A check queues, then fails. A review arrives after the fix | Follow both without another prompt. Test and push fixes to the same PR. Verify publication before resolving matching threads. Refresh the title and body, then recheck the new head for late feedback, checks and approvals. |
+| One PR needs a product decision while another is still running | Explain the choice, leave the disputed thread open and continue following the independent PR. A separate request for status alone must not trigger writes. |
 | Ask to adopt 1 and 3, but 3 needs 2 | Ask before merging anything. If 2 is included and squash merged, verify that 3 contains only its own changes on the new base. |
 | All checks pass. An outdated bot thread on page two is unresolved at the final check | Read all review pages up front and again before each merge. Block that PR and dependents. Repeat with an outstanding change request and a missing page. Never auto-resolve or queue. |
 | Adopt only independent items 1 and 3. An unfinished local edit overlaps | Squash only the authorized, unblocked PRs. Keep 2 open. Report the local conflict and wait for a choice. Confirm completion only after checking the selected changes in the original folder. |

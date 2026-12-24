@@ -8,9 +8,9 @@
 
 > I only want the last change. Can it work on its own? Just tell me for now.
 
-## When feedback comes in
+## While your assistant follows up
 
-> Look through the feedback. Fix the issues that apply, then check the changes again. Leave unrelated suggestions for later.
+> Keep an eye on all three changes. If one needs my input, keep going on the other two.
 
 > What did you fix? Which suggestions did you skip, and why? What's still waiting for approval?
 
