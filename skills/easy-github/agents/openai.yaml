@@ -1,4 +1,4 @@
 interface:
   display_name: "Easy GitHub"
-  short_description: "Follow project rules, split changes and keep PRs current"
-  default_prompt: "Use $easy-github to check the project rules and Git status. How would you split these changes into PRs? Leave everything unchanged."
+  short_description: "See each change and choose what to keep or undo"
+  default_prompt: "Use $easy-github to show me what changed and which changes I can keep separately. Leave everything unchanged."
