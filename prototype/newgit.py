@@ -45,9 +45,11 @@ def locate(directory: Path, state: Path | None = None):
     head = inspect("rev-parse", "--verify", "HEAD^{commit}")
     changed = bool(inspect("status", "--porcelain", "--untracked-files=normal"))
     common = Path(inspect("rev-parse", "--path-format=absolute", "--git-common-dir")).resolve()
-    # A task directory belongs to the state repository, even when it was
-    # created with a custom --state. Never nest another handoff inside it.
+    # Plain bare repositories can share this layout. The team ref also
+    # identifies a managed checkout whose state.json has gone missing.
     workspace = common.name == "repo.git" and root.parent == common.parent / "workspaces"
+    if workspace and not os.path.lexists(common.parent / "state.json"):
+        workspace = inspect("for-each-ref", "--format=%(refname)", Prototype.TEAM_REF) == Prototype.TEAM_REF
     if workspace:
         if state is not None and state != common.parent:
             raise PrototypeError("wrong_state", "This task belongs to a different project.")

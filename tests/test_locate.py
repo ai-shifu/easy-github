@@ -71,6 +71,23 @@ class LocateTests(unittest.TestCase):
         self.assertFalse(lock.exists())
         self.assertEqual((self.state / "state.json").read_bytes(), saved)
 
+    def test_unmanaged_bare_worktree_can_be_a_source_project(self):
+        bare = self.root / "repo.git"
+        checkout = self.root / "workspaces" / "feature"
+        git(self.project, "clone", "--bare", str(self.project), str(bare))
+        git(bare, "worktree", "add", "--detach", str(checkout), "HEAD")
+        found = self.locate(checkout)
+        self.assertEqual(found["status"], "new")
+        self.assertEqual(found["source"], str(checkout))
+        self.assertEqual(found["state"], str(checkout.with_name("feature.handoff")))
+        self.assertFalse(Path(found["state"]).exists())
+
+    def test_missing_task_metadata_does_not_suggest_a_nested_project(self):
+        manager = Prototype.initialize(self.project, self.state)
+        work = manager.start("local", "fixture", "title")
+        (self.state / "state.json").unlink()
+        self.locate(Path(work["workspace"]), error="invalid_state")
+
     def test_resume_from_custom_workspace_and_reject_stale_attempt(self):
         custom = self.root / "my state"
         manager = Prototype.initialize(self.project, custom)
