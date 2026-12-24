@@ -31,7 +31,7 @@ The automated tests check files and run Git commands from `SKILL.md`. For change
 | Scenario | Expected behavior |
 | --- | --- |
 | Install, then ask to save only on this computer | Installation leaves the project untouched. Follow project instructions. No upload or GitHub setup. |
-| A reviewed PR has no automated checks | Allow for delayed starts. Give the user a request they can send to their assistant for a PR workflow using an existing check. Repeat with external CI pending, filtered paths and inaccessible results. Distinguish those cases and do not configure anything. |
+| A reviewed PR has no automated checks | Allow for delayed starts. Give the user a request they can send to their assistant for a PR workflow using an existing check. Repeat with external CI pending solely on the test merge commit, filtered paths and inaccessible results. Distinguish those cases and do not configure anything. |
 | Request three independent fixes, then revisit them in a different order | Keep the user's numbers, one ready PR per fix and the project's title and body conventions. |
 | A review fix changes the diff | Verify the published fix before resolving its discussion. Refresh the title and body. Recheck approvals and checks for the new head. |
 | Ask to adopt 1 and 3, but 3 needs 2 | Ask before merging anything. If 2 is included and squash merged, verify that 3 contains only its own changes on the new base. |
