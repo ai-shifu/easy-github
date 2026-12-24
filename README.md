@@ -25,7 +25,11 @@ Open your project and say what you want to change. If it's your first time savin
 
 > Keep the first and third changes. Leave the second one as it was.
 
-Your assistant keeps the second change for later and checks the project on this computer. If unfinished edits are in the way, you can wait or, when safe, save them separately here before updating.
+Your assistant checks your project on this computer and confirms what you kept.
+
+> This folder now has the first and third changes, and the second is saved for later.
+
+If updating could overwrite unfinished edits, you can wait or save them separately first when it’s safe.
 
 You can also undo a change later.
 
