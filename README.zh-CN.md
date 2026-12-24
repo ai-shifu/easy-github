@@ -2,7 +2,7 @@
 
 [English](README.md) | [简体中文](README.zh-CN.md)
 
-**在 Codex 或 Claude Code 里，用日常语言操作 Git 和 GitHub。** 照常做你的项目。需要管理版本时，告诉助手想保留什么、撤回什么，或者查什么。
+**照常用 Codex 或 Claude Code 改代码。Easy GitHub 帮助手把每个独立问题分别提交成一个合并请求（PR）。** 在决定是否合入前，你能看到改了什么、为什么改、哪些检查已经通过。
 
 ## 安装
 
@@ -14,15 +14,14 @@
 
 ## 在自己的项目里用
 
-| 你可以说 | 助手会做什么 |
-|---|---|
-| 哪些改动还没存进 Git？ | 只查看当前项目，用助手原有的工具展示差异。 |
-| 只把这次修复用 Git 留一版，存在本机。 | 核对要保存的内容，只在本机提交指定的改动。 |
-| 撤回上次提交，保留我今天改的东西。 | 核对要撤回的版本，先保护后续工作，再撤回。 |
-| 我在 GitHub 上提的改动，检查都过了吗？ | 核对最新版本，分别说明测试结果和审查进度。 |
+照常告诉助手你想改什么。**项目指令优先**，包括适用的 `AGENTS.md`、`CLAUDE.md`、贡献指南和 PR 模板。项目没有规定的部分，Easy GitHub 默认这样做。
 
-本机使用 Git 无需 GitHub 账号。安装不会改动项目。编辑、预览和交付文件都由原来的编程助手处理。Easy GitHub 不会自动保存每次编辑。
+- **一个 PR 解决一个问题。** 两个独立问题分别开分支、提 PR。每个修复带上自己的测试和文档。
+- **有依赖才叠放。** 如果第二项改动必须基于第一项，第二个 PR 只展示新增的改动，并链接到第一个 PR。
+- **代码变了，说明跟着变。** 每次推送后，助手都会核对整个 PR 的改动，更新标题和正文，再去 GitHub 确认结果。还没完成的检查会单独说明，是否合入由你决定。
 
-**项目指令优先。** Easy GitHub 遵循项目中适用的 `AGENTS.md`、`CLAUDE.md`、贡献指南和 PR 模板，使用编程助手已获授权的 GitHub 工具。单独的[测试适配器](skills/easy-github/references/zh-CN/github.md)仍限指定的私有测试仓库。
+想先看看怎么拆，可以说“这些改动应该怎么拆？先只给我看方案。”也可以让助手[在本机保存或撤回改动](docs/zh-CN/examples.md)。
 
-[安装遇到问题？](docs/zh-CN/installation.md) · [更多 Git 用法](docs/zh-CN/examples.md) · [开发与测试](CONTRIBUTING.zh-CN.md) · [MIT 许可证](LICENSE)
+安装不会改动项目。技能在任务期间使用助手已获授权的工具，不启动后台服务。单独的[测试适配器](skills/easy-github/references/zh-CN/github.md)仍限指定的私有测试仓库。
+
+[安装遇到问题？](docs/zh-CN/installation.md) · [使用示例](docs/zh-CN/examples.md) · [开发与测试](CONTRIBUTING.zh-CN.md) · [MIT 许可证](LICENSE)

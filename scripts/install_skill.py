@@ -31,6 +31,7 @@ KNOWN_MANIFESTS = {
     "0.5.0": "ef7494526b21ed1a5d33990a4b9615af18b1cba8618e630cfa73dc72b61c6e5e",  # de97574
     "0.5.1": "6bfa2791645b5bd769fdf15b4a0010118e37a5cdd47ac9e237b1b70d3ce8f424",  # a95024d
     "0.6.0": "b3503002969b78a031f0b14f04dfbc529c71b4bd458b1314bc78026a1aba94a5",  # 54002d8
+    "0.6.1": "d413857fd74e4046b2b2d1579107f62790aaa133a52ca981efe2d73afc26b0d7",  # 0715a75
 }
 
 
@@ -377,9 +378,10 @@ def main():
                 result["next_step"] = "Refresh your skills or open a new session if Easy GitHub isn't listed."
             if not args.dest:
                 command = "/easy-github" if args.target == "claude" else "$easy-github"
-                prompt = ("检查当前项目的 Git 状态，告诉我哪些改动还没提交，先别改动。"
+                prompt = ("检查当前项目的 Git 状态和项目规则。这些改动应该怎么拆成 PR？先别改动。"
                           if args.lang == "zh-CN" else
-                          "Check Git status in this project. What is uncommitted? Leave everything unchanged.")
+                          "Check Git status and project rules. How would you split these changes into PRs? "
+                          "Leave everything unchanged.")
                 result["prompt"] = f"{command} {prompt}"
         else:
             result = install(destination=destination_for(args.target, args.dest))
