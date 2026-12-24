@@ -7,6 +7,7 @@ import json
 import os
 from pathlib import Path, PurePosixPath
 import re
+import subprocess
 import sys
 
 
@@ -127,6 +128,50 @@ def install(source=SOURCE, destination=None):
     return {**result, "status": "installed"}
 
 
+def _install_for_example(target, dest):
+    if sys.platform not in ("darwin", "linux") or sys.version_info < (3, 11):
+        raise InstallError("Use Python 3.11 or later on macOS or Linux, then try again.")
+    try:
+        subprocess.run(["git", "--version"], check=True, capture_output=True, timeout=10)
+    except (OSError, subprocess.SubprocessError) as error:
+        raise InstallError("Git could not start. Install Git or fix its setup, then try again.") from error
+
+    destination = destination_for(target, dest)
+    shared = Path.home() / ".agents" / "skills" / NAME
+    if dest is None and target in (None, "codex") and os.path.lexists(shared):
+        if destination != shared and os.path.lexists(destination):
+            raise InstallError(f"Found Easy GitHub in both {shared} and {destination}. "
+                               "Choose which copy to keep before trying again.")
+        # A shared developer link is usable only if its entire target matches
+        # this distribution. Never install through a link or repair a broken one.
+        version, payloads = _payloads(SOURCE)
+        try:
+            resolved = shared.resolve(strict=True)
+        except (OSError, RuntimeError) as error:
+            raise InstallError(f"Check the existing Easy GitHub link at {shared}.") from error
+        if not _matches(resolved, payloads):
+            raise InstallError(f"The existing shared Skill at {shared} differs from this package. "
+                               "No files were changed.")
+        return {"name": NAME, "version": version, "path": str(shared), "status": "unchanged"}, resolved
+    result = install(destination=destination)
+    return result, Path(result["path"])
+
+
+def _run_example(directory):
+    # Ignore Python environment and site customizations, but allow try_it.py
+    # to import the sibling newgit.py from the verified installation.
+    run = subprocess.run([sys.executable, "-E", "-S", "-B", str(directory / "scripts" / "try_it.py")],
+                         capture_output=True, encoding="utf-8")
+    try:
+        example = json.loads(run.stdout)
+    except ValueError:
+        raise InstallError(run.stderr.strip() or "The example returned no valid result.") from None
+    if run.returncode or not isinstance(example, dict) or example.get("status") != "passed":
+        detail = example.get("error") if isinstance(example, dict) else None
+        raise InstallError(detail.get("message") if isinstance(detail, dict) else "The example did not pass.")
+    return example
+
+
 def main():
     for stream in (sys.stdout, sys.stderr):
         if hasattr(stream, "reconfigure"):
@@ -137,11 +182,19 @@ def main():
                              help="Skill host (default: codex)")
     destination.add_argument("--dest", type=Path,
                              help="Absolute path to a custom skill directory")
+    parser.add_argument("--try-it", action="store_true",
+                        help="Check requirements and run a temporary local example after installation")
     args = parser.parse_args()
+    result = {}
     try:
-        result = install(destination=destination_for(args.target, args.dest))
+        if args.try_it:
+            result, directory = _install_for_example(args.target, args.dest)
+            result["example"] = _run_example(directory)
+        else:
+            result = install(destination=destination_for(args.target, args.dest))
     except (InstallError, OSError) as error:
-        print(json.dumps({"error": str(error)}, ensure_ascii=False), file=sys.stderr)
+        prefix = "The Skill is installed, but the local example failed. " if result else ""
+        print(json.dumps({**result, "error": prefix + str(error)}, ensure_ascii=False), file=sys.stderr)
         return 1
     print(json.dumps(result, ensure_ascii=False, indent=2))
     return 0

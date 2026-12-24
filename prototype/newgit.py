@@ -23,6 +23,80 @@ class PrototypeError(Exception):
         self.code = code
 
 
+def locate(directory: Path, state: Path | None = None):
+    """Find a project's handoff directory without initializing or recovering it."""
+    if state is not None:
+        # Normalize aliases like /tmp -> /private/tmp, but never follow a
+        # link at the state directory itself.
+        if state.is_symlink():
+            raise PrototypeError("invalid_state", "Use the original state folder.")
+        state = state.resolve()
+
+    def inspect(*args):
+        result = subprocess.run(
+            ["git", "--no-optional-locks", "-C", str(directory), *args],
+            capture_output=True, encoding="utf-8")
+        if result.returncode:
+            raise PrototypeError("project_unavailable", result.stderr.strip()
+                                 or "Open a local Git project with a saved version.")
+        return result.stdout.rstrip("\n")
+
+    root = Path(inspect("rev-parse", "--show-toplevel")).resolve()
+    head = inspect("rev-parse", "--verify", "HEAD^{commit}")
+    changed = bool(inspect("status", "--porcelain", "--untracked-files=normal"))
+    common = Path(inspect("rev-parse", "--path-format=absolute", "--git-common-dir")).resolve()
+    # A task directory belongs to the state repository, even when it was
+    # created with a custom --state. Never nest another handoff inside it.
+    workspace = common.name == "repo.git" and root.parent == common.parent / "workspaces"
+    if workspace:
+        if state is not None and state != common.parent:
+            raise PrototypeError("wrong_state", "This task belongs to a different project.")
+        state = common.parent
+    elif state is None:
+        state = root.with_name(root.name + ".handoff")
+    result = {"state": str(state), "root": str(root), "head": head, "has_changes": changed}
+    if state.is_relative_to(root):
+        raise PrototypeError("invalid_state", "Choose a location outside the project.")
+    if not workspace and not state.exists() and not state.is_symlink():
+        return {**result, "status": "new", "source": str(root)}
+
+    # status() takes a writable lock and may finish a pending acceptance.
+    # Read the saved metadata directly for first visits and simple lookups.
+    record, repo = state / "state.json", state / "repo.git"
+    if (state.is_symlink() or record.is_symlink() or repo.is_symlink()
+            or (state / "lock").is_symlink() or not record.is_file() or not repo.is_dir()):
+        raise PrototypeError("invalid_state", "Cannot verify the existing folder. Leave it in place.")
+    try:
+        data = json.loads(record.read_text(encoding="utf-8"))
+        source = data["source"]
+        if data["version"] != 1 or not Path(source).is_absolute() or not data["source_head"]:
+            raise ValueError
+        tasks = []
+        for key, item in data["works"].items():
+            expected = state / "workspaces" / f"{key}-a{item['attempt']}"
+            if (key != item["id"] or expected.parent != state / "workspaces"
+                    or str(expected) != item["workspace"] or expected.resolve() != expected):
+                raise ValueError
+            task = {field: item[field] for field in ("id", "title", "workspace", "attempt", "latest_delivery")}
+            if item["latest_delivery"]:
+                delivery = data["deliveries"][item["latest_delivery"]]
+                task["delivered_attempt"] = delivery["attempt"]
+                task["summary"] = delivery["summary"]
+            tasks.append(task)
+    except (ValueError, KeyError, AttributeError, TypeError) as error:
+        raise PrototypeError("invalid_state", "Cannot read the saved project. Keep its files.") from error
+    if workspace:
+        current = next((task for task in tasks if task["workspace"] == str(root)), None)
+        if current is None:
+            raise PrototypeError("stale_attempt", "Open the current task folder before continuing.")
+        result["work_id"] = current["id"]
+    elif source != str(root):
+        raise PrototypeError("wrong_state", "The existing folder belongs to a different project.")
+    else:
+        result["source_changed"] = data["source_head"] != head
+    return {**result, "status": "existing", "source": source, "tasks": tasks}
+
+
 class Prototype:
     TEAM_REF = "refs/heads/prototype-team"
 
@@ -427,8 +501,9 @@ def main():
         if hasattr(stream, "reconfigure"):
             stream.reconfigure(encoding="utf-8")
     parser = JsonArgumentParser(description=__doc__)
-    parser.add_argument("--state", type=Path, required=True)
+    parser.add_argument("--state", type=Path, help="State directory (optional for locate)")
     commands = parser.add_subparsers(dest="command", required=True)
+    commands.add_parser("locate").add_argument("--source", type=Path, default=Path("."))
     commands.add_parser("init").add_argument("--source", type=Path, required=True)
     start = commands.add_parser("start")
     for option in ("owner", "tool", "title"):
@@ -455,6 +530,11 @@ def main():
     commands.add_parser("status")
     try:
         args = parser.parse_args()
+        if args.command == "locate":
+            print(json.dumps(locate(args.source, args.state), ensure_ascii=False))
+            return 0
+        if args.state is None:
+            parser.error("--state is required for " + args.command)
         prototype = Prototype(args.state)
         if args.command == "init":
             result = Prototype.initialize(args.source, args.state).status()

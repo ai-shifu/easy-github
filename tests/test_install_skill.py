@@ -2,13 +2,14 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import subprocess
 import sys
 import tempfile
 import unittest
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-from install_skill import InstallError, destination_for, install
+from install_skill import InstallError, _install_for_example, destination_for, install
 
 
 class SkillInstallerTests(unittest.TestCase):
@@ -125,6 +126,78 @@ class SkillInstallerTests(unittest.TestCase):
         with self.assertRaises(InstallError):
             destination_for(dest="relative-directory")
         self.assertFalse(self.destination.exists())
+
+
+class TryItInstallerTests(unittest.TestCase):
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory(prefix="easy-github-try-install-")
+        self.addCleanup(temp.cleanup)
+        self.home = Path(temp.name).resolve() / "测试 home"
+        self.home.mkdir()
+        self.codex = self.home / ".codex/skills/easy-github"
+        self.shared = self.home / ".agents/skills/easy-github"
+        self.installer = Path(__file__).resolve().parents[1] / "scripts/install_skill.py"
+
+    def invoke(self, *args, success=True, **env):
+        run = subprocess.run([sys.executable, str(self.installer), "--try-it", *args],
+                             cwd=self.home, capture_output=True, encoding="utf-8", timeout=30,
+                             env={**os.environ, "HOME": str(self.home), "CODEX_HOME": "", **env})
+        self.assertEqual(run.returncode == 0, success, run.stdout + run.stderr)
+        return json.loads(run.stdout if success else run.stderr)
+
+    def test_installed_example_repeats_without_leaving_files_in_the_skill(self):
+        for status in ("installed", "unchanged"):
+            result = self.invoke("--target", "codex")
+            self.assertEqual(result["status"], status)
+            self.assertEqual(Path(result["path"]), self.codex)
+            self.assertEqual(result["example"], {"status": "passed", "mode": "local_example",
+                                                "original": "Hello", "delivered": "Welcome", "draft": "Draft"})
+
+    def test_codex_recognizes_shared_copy_and_link_and_refuses_ambiguous_installs(self):
+        self.assertEqual(self.invoke("--dest", self.shared)["status"], "installed")
+        self.assertEqual(self.invoke()["status"], "unchanged")
+        developer = self.home / "developer"
+        self.shared.rename(developer)
+        self.shared.symlink_to(developer, target_is_directory=True)
+        result = self.invoke("--target", "codex")
+        self.assertEqual(result["status"], "unchanged")
+        self.assertEqual(Path(result["path"]), self.shared)
+        self.assertFalse(self.codex.exists())
+        self.assertEqual(self.invoke("--target", "claude")["status"], "installed")
+        install(destination=self.codex)
+        self.assertIn("both", self.invoke(success=False)["error"])
+        self.assertTrue(self.shared.is_symlink())
+
+    def test_codex_never_runs_or_writes_through_a_broken_or_modified_shared_link(self):
+        developer = self.home / "developer"
+        self.shared.parent.mkdir(parents=True)
+        self.shared.symlink_to(developer, target_is_directory=True)
+        self.assertIn("link", self.invoke(success=False)["error"])
+        self.assertFalse(developer.exists())
+        install(destination=developer)
+        script = developer / "scripts/try_it.py"
+        changed = "from pathlib import Path; (Path.home() / 'ran').touch()"
+        script.write_text(changed)
+        self.assertIn("differs", self.invoke(success=False)["error"])
+        self.assertFalse((self.home / "ran").exists())
+        self.assertEqual(script.read_text(), changed)
+        self.assertFalse(self.codex.exists())
+
+    def test_preflight_failure_creates_nothing_and_failed_example_reports_installation(self):
+        with patch.dict(os.environ, {"HOME": str(self.home), "CODEX_HOME": ""}):
+            for attr, value in (("platform", "win32"), ("version_info", (3, 10))):
+                with patch.object(sys, attr, value), self.assertRaisesRegex(InstallError, "3.11"):
+                    _install_for_example("codex", None)
+        self.assertIn("Git", self.invoke(success=False, PATH=str(self.home))["error"])
+        self.assertFalse(self.codex.exists())
+        git = self.home / "git"
+        git.write_text('#!/bin/sh\n[ "$1" = "--version" ] && exit 0\necho "failed fixture" >&2\nexit 1\n')
+        git.chmod(0o755)
+        result = self.invoke(success=False, PATH=str(self.home))
+        self.assertEqual(result["status"], "installed")
+        self.assertIn("failed fixture", result["error"])
+        self.assertNotIn("example", result)
+        self.assertTrue((self.codex / "scripts/try_it.py").is_file())
 
 
 if __name__ == "__main__":

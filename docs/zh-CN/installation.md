@@ -2,9 +2,30 @@
 
 [English](../installation.md) | [简体中文](installation.md)
 
-Easy GitHub v0.1.3 是包含操作说明和 Python 运行脚本的自包含 Skill。安装 Skill 不会自动安装、登录或升级编程工具，也不会自动连接 GitHub 仓库。
+## 让编程助手帮你安装
 
-## 环境要求
+把[首页第一段提示词](../../README.zh-CN.md#第一次用)发给电脑上的 Codex 或 Claude Code。没有自己的项目或 GitHub 账号也能先用示例试一试。
+
+已经装过的话，在 Codex 里说 `$easy-github 带我试一次示例`，在 Claude Code 里说 `/easy-github 带我试一次示例`。
+
+### 给安装助手的操作步骤
+
+1. 识别当前应用。检查系统是否为 macOS 或 Linux，Git 是否可用，是否有 Python 3.11 或更新版本。缺少依赖时，用用户的语言说明接下来要做的第一件事。更改系统软件前先征得同意。无需其他编程工具、`gh`、登录或访问用户项目。
+2. 先查看是否已经安装。将[公开仓库](https://github.com/ai-shifu/easy-github)下载到用户项目之外的新临时目录。保留已有的自定义安装和软链接。遇到版本不一致时停下，避免另装一份。
+3. 在临时仓库中按当前应用**只运行一条**对应命令。如果 `python3` 太旧，改用已安装的合适版本。
+
+   | 应用 | 安装并运行示例 |
+   |---|---|
+   | Codex | `python3 scripts/install_skill.py --target codex --try-it` |
+   | Claude Code | `python3 scripts/install_skill.py --target claude --try-it` |
+
+4. 用日常语言说明实际结果。`installed` 或 `unchanged` 表示文件已核对，只有 `example.status=passed` 才表示示例通过。展示原件、交付稿和草稿的标题，说明这是本地模拟。如果应用还没列出该技能，提示新开会话并给出上面对应的试用语句。只清理自己创建的临时仓库。
+
+为 Codex 安装时，`--try-it` 也会检查 `~/.agents/skills/easy-github`。如果共享安装或其软链接指向的内容与安装包完全一致，就直接复用。如果发现多份安装、失效链接或不同内容，保留现状，等用户决定如何处理。
+
+## 手动安装
+
+### 环境要求
 
 | 使用方式 | 需要什么 |
 |---|---|
@@ -15,7 +36,7 @@ Easy GitHub v0.1.3 是包含操作说明和 Python 运行脚本的自包含 Skil
 
 当前程序使用 `fcntl` 进行状态锁定，不支持原生 Windows。无需额外安装 Python 运行依赖。CI 测试 Python 3.11 和 3.13。请使用 UTF-8 终端和区域设置（locale），确保非 ASCII 路径和参数正确传递。
 
-## 从仓库安装
+### 从仓库安装
 
 克隆默认的 `main` 分支：
 
@@ -64,7 +85,7 @@ python3 scripts/install_skill.py --dest /absolute/path/to/skills/easy-github
 
 安装器会校验包内文件。若目标已是完全相同的安装，则不改动；若已有内容不同，则停止，避免覆盖你的修改。升级前可先备份或移走旧安装，再安装新版本。业务状态和工作目录应放在安装目录之外，不能一起覆盖或迁移。
 
-## 从安装包手动安装
+### 从安装包手动安装
 
 仓库提供 [dist/easy-github.skill](../../dist/easy-github.skill)。它是 ZIP 文件，内部只有一个 `easy-github/` 顶层文件夹。
 
@@ -76,17 +97,15 @@ python3 scripts/install_skill.py --dest /absolute/path/to/skills/easy-github
 
 ## 核验安装
 
-在安装器报告的 Skill 目录中，运行以下命令确认脚本可启动：
+在安装好的 Skill 目录中运行示例，无需打开自己的项目。
 
 ```bash
-python3 scripts/newgit.py --help
-python3 scripts/coders.py --help
-python3 scripts/github_live.py --help
+python3 scripts/try_it.py
 ```
 
-这些命令只显示帮助，不初始化项目或操作 GitHub。若工具尚未列出新 Skill，可重新打开会话，或先按该工具支持的方式直接加载安装目录中的 `SKILL.md`。
+成功时，会看到 `"status": "passed"` 和 `Hello`、`Welcome`、`Draft` 三个标题。脚本会创建临时的本地 Git 项目，模拟编辑，核对保存的版本，最后清理临时文件。全程不调用模型或访问 GitHub。
 
-开始实际工作时，告诉 AI 源项目在哪里，以及已有状态目录的位置。初始化只读取源项目已提交的 HEAD；继续工作应复用原状态目录。详细约定见[本地工作流](../../skills/easy-github/references/zh-CN/workflow.md)。
+准备好后打开自己的项目。Skill 能找到默认位置和已有的任务目录。曾经指定过其他状态目录时，从源项目重新开始需要说明那个位置。详细步骤见[本地工作流](../../skills/easy-github/references/zh-CN/workflow.md)。
 
 ## 卸载
 

@@ -1,20 +1,21 @@
 {
   "name": "easy-github",
-  "version": "0.1.3",
+  "version": "0.1.4",
   "files_sha256": {
     "LICENSE": "a2a4694a1b299cc2058d2136215a36e64ee531846f8dac275ce6f984c34a08cd",
-    "SKILL.md": "e9e1aa649720fa39a532651f158e8bbbd99e4d0cc1b4474599cc25be4842b7cc",
-    "agents/openai.yaml": "2b1a48eb514653fa8fee10aef691e8cd9497688ff8f761d79574fd0b367dddf7",
+    "SKILL.md": "8cd5fb1de9151cfacfec7f29699f7496198cace266beccc507501d4b87a6ef63",
+    "agents/openai.yaml": "8f5fcb9a09d1096bec3df0bbec7c68995c44cd5c6dc9849a1d45ccdf4b0a4f39",
     "references/coders.md": "cb1fd00af652c6cfad3c407cbbcc85660b837e8478c669f099692ed488147691",
     "references/github.md": "6455e9768e868d1826fe65adb735d140c946730e355ea3eea7856a302fb3c693",
-    "references/workflow.md": "1cddb27639c26b617516b3cf3ea8a4ffccf5db883bd16de300ae2a8ef7eb334a",
+    "references/workflow.md": "7698abd04e3c586a24a82f6593ffb38b07e74c55660499e24df506bd217859d6",
     "references/zh-CN/coders.md": "47877f7f57196a24777f22fa7fe2e6d68421474dc9184ab54d8564758a18f694",
     "references/zh-CN/github.md": "88466d3e7967c282173e2d0e5849943f6bad89852e9f9f37649db07523996455",
-    "references/zh-CN/skill.md": "535a274db581ee6c2726fe9bf7c9f525ff298e7429e81583c3c752800bd979c1",
-    "references/zh-CN/workflow.md": "a13c5f2872948da8f29bd8559a74c91c95ca5c978967973c16ce0cbfdd0aced4",
+    "references/zh-CN/skill.md": "b3bfc05d32c393e8ca2a432357d09931b285b17358954333c591749a29b9f763",
+    "references/zh-CN/workflow.md": "16903f577bc4190c2a7156029728f35f8465c1df25a6320d08ec29033d2423d8",
     "scripts/coders.py": "7f0a00d74888f865f176ef8b05d1632a4f5884c69b41969d10ce3b8240ba938b",
     "scripts/github_live.py": "e9f78953c45c6bd0058c2242bae607c6b9a827b6643301b1e5a8226b6f5f843a",
-    "scripts/newgit.py": "e6ff5d6d4e0165fcf23e6ee69ef0b7048cc388ac1ffc55995f6b7d57bd5dc649"
+    "scripts/newgit.py": "7464648e5931a23973f72f7405b6c82ec29c743c0c08993a419619f41c471ff1",
+    "scripts/try_it.py": "9bbee7e8511de1331e7c8676d7ac29f7772b1afc782d705d2dd0da88ac1c94db"
   },
   "runtime_source": "Development sources live in prototype/; rebuild with scripts/package_skill.py."
 }

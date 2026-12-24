@@ -1,7 +1,7 @@
 ---
 name: easy-github
 license: MIT
-description: Manage code handoffs across people and AI coding tools using natural language. Use for starting isolated work, freezing deliveries, checking whether changes combine, preparing conflict repair and review, or publishing test PRs. Business coding stays with the user's chosen tool; GitHub writes currently support private test repositories only.
+description: Manage code handoffs across people and AI coding tools using natural language. Use for trying an example, making a safe copy for edits, finding previous tasks, saving a version, combining changes, preparing reviews or publishing test PRs. Business coding stays with the user's chosen tool; GitHub writes currently support private test repositories only.
 ---
 
 # Easy GitHub
@@ -12,13 +12,18 @@ Make GitHub easier to use: AI tools deliver changes, people review outcomes, and
 
 Communicate in the user's language. English is the maintained source for these instructions, not a required conversation language. Preserve commands, status fields, IDs, paths, and user content as supplied; do not translate machine identifiers. Read the relevant reference only when its workflow is needed. Simplified Chinese translations are linked from each reference.
 
+## First conversation
+
+- For “try it”, “show me how” or a bare invocation, run `python3 "<skill-directory>/scripts/try_it.py"` once. Skip this for a concrete task. The example needs no user project, GitHub login, or other AI. Only report success on a zero exit and `status=passed`. Explain the simulated edit using the returned titles. The original still says `Hello`, the saved version says `Welcome`, and only the draft says `Draft`. The temporary project is gone. Suggest one next message, such as “Try a new homepage title in a copy of my project.”
+- For real work, use the open project and current coding tool by default. Ask for the desired change if unclear. Keep Git terms, command output, and IDs out of the opening explanation. Give the user a useful result and one natural next step. If a requirement is missing, explain the immediate remedy without silently installing other software.
+
 ## Identify the work
 
 Use the current context to identify the source repository, existing state directory, participants, and requested operation. Prefer continuing existing work. When there is enough information, act without requiring the user to learn branches, commits, or PR commands.
 
 This Skill includes its runtime scripts. Resolve the Skill root from **the directory containing this SKILL.md**, and invoke `scripts/` with absolute paths; the development repository is not required. Keep runtime state, workspaces, and evidence outside the installation directory. Requirements are Python 3.11+, Git, and macOS/Linux with a UTF-8 terminal/locale for non-ASCII paths and arguments; native coding CLIs and GitHub are optional integrations.
 
-For first use or command details, read the [local workflow](references/workflow.md). Inspect the source HEAD, uncommitted changes, and existing state before initializing. Initialization imports only committed HEAD. Keep state outside the source repository, for example in a sibling `<project>.handoff` directory. Verify an existing directory's ownership before reusing it; do not recreate or overwrite it. The state store has its own team version and does not automatically follow the source repository or a remote.
+Read the [local workflow](references/workflow.md) for project discovery and commands. Run `locate` first. Reuse a matching task by title or active workspace. If there are several plausible matches, let the user choose by title. Never ask for an ID or state path the tool can find. For a new task, use the current participant's label (or `local`), actual tool and requested change. Start with the returned paths only after checking what the copy will include. The user should not have to move files or repeat their request in another tool. Have the current coding tool work only in the returned workspace when the user requested edits.
 
 ## Follow the user's intent
 
@@ -48,6 +53,6 @@ If the user is already coding in a tool, hand over the directory returned by the
 
 Use clear states such as “in progress,” “delivered,” “needs changes,” “ready for review,” and “accepted at the specified destination,” translated into the user's language. Lead with behavior changes and decisions needed, then provide relevant diffs, check evidence, and PR links. Distinguish program facts, AI suggestions, and human decisions.
 
-Read back `status` after an operation. After remote operations, also read back the PR, head/base, and review records. Report PR creation, CI success, AI review, and human approval separately. If a conflict or tool failure stops progress, explain which work is preserved and what input is needed next.
+Read back `status` after a state change. A demo or a read-only lookup needs no further action. After remote operations, also read back the PR, head/base, and review records. Report PR creation, CI success, AI review, and human approval separately. If a conflict or tool failure stops progress, explain which work is preserved and what input is needed next.
 
 This package is a prototype. The local workflow supports local Git repositories; the GitHub adapter supports only private `newgit-integration-*` test repositories on `github.com`, not arbitrary production repositories. There is no GUI, automatic remote synchronization, or production identity/permission system. Skill files are portable; existing state directories contain absolute paths and worktree associations and must not be bundled or moved with the Skill.
