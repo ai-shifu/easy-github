@@ -16,9 +16,11 @@
 
 ## When you decide what to keep
 
-> Add only the first change to the project. Wait for my decision on the others.
+> Keep the first and third changes. Save the second for later.
 
-> Add the other two once all checks pass and the required reviewers agree.
+> If the third change needs the second, tell me before you add anything.
+
+> I've decided against the second change. Close it and keep the history.
 
 ## When you want to go back
 
