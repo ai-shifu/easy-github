@@ -55,6 +55,14 @@ class LocateTests(unittest.TestCase):
         self.locate(empty, error="project_unavailable")
         self.assertFalse((self.root / "empty.handoff").exists())
 
+    def test_lookup_skips_the_configured_filesystem_monitor(self):
+        monitor = self.root / "monitor"
+        monitor.write_text("#!/bin/sh\ntouch monitor-was-run\n")
+        monitor.chmod(0o755)
+        git(self.project, "config", "core.fsmonitor", str(monitor))
+        self.locate(self.project)
+        self.assertFalse((self.project / "monitor-was-run").exists())
+
     def test_a_parent_process_cannot_redirect_discovery_to_another_project(self):
         other = seed_project(self.root)
         (self.project / "notes.txt").write_text("Draft")

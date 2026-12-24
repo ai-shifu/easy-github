@@ -63,7 +63,8 @@ def locate(directory: Path, state: Path | None = None):
 
     root = Path(inspect("rev-parse", "--show-toplevel")).resolve()
     head = inspect("rev-parse", "--verify", "HEAD^{commit}")
-    changed = bool(inspect("status", "--porcelain", "--untracked-files=normal"))
+    changed = bool(inspect("-c", "core.fsmonitor=false", "status", "--porcelain",
+                           "--untracked-files=normal"))
     common = Path(inspect("rev-parse", "--path-format=absolute", "--git-common-dir")).resolve()
     # Plain bare repositories can share this layout. The team ref also
     # identifies a managed checkout whose state.json has gone missing.
