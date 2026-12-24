@@ -6,7 +6,7 @@ Start with an issue describing the problem or proposed improvement. Work on a se
 
 ## Language conventions
 
-Use your preferred language when asking questions, discussing changes, or working with an AI tool. English is the default for PR titles, PR descriptions, and documentation so that contributors across languages can review the work.
+Use your preferred language when asking questions, discussing changes, or working with an AI tool. English is the default for PR descriptions and documentation so that contributors across languages can review the work.
 
 Maintain the homepage, examples and contribution guide in English and Simplified Chinese. When behavior changes, update the affected documents in both languages and check their language links.
 
