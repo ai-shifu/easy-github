@@ -8,7 +8,7 @@
 请从 https://github.com/ai-shifu/easy-github 安装或更新 Easy GitHub，并完成自检。
 ```
 
-安装不会修改你的项目。照常做项目，需要 Git 时再让助手查查哪些改动还没提交，或[说出其他 Git 需求](examples.md)。
+安装不会修改你的项目。照常做项目就行。想先看看[助手会怎样提 PR](examples.md)，可以问“按项目规则，这些改动应该怎么拆成 PR？先只给我看方案。”
 
 如果助手找不到技能，刷新技能列表或在同一项目下新开一个对话。可以在 Codex 里说 `$easy-github 只查看当前项目的 Git 状态`，在 Claude Code 里说 `/easy-github 只查看当前项目的 Git 状态`。
 

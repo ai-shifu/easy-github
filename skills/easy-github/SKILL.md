@@ -1,7 +1,7 @@
 ---
 name: easy-github
 license: MIT
-description: Help beginners with Git and GitHub operations in their current project, using the coding assistant's own tools. Use for Git status, history, commits, branches, undoing a specific commit, or GitHub pull requests and checks. Examples include 用 Git 在本机留一版, 撤回上次提交, 看看这个 PR 的检查结果. Ordinary coding, previews, editor undo and file delivery stay with the host.
+description: Use for the Git and GitHub steps of code changes in a project, even when the user does not mention Git or PRs. Follow project instructions, split independent fixes into atomic pull requests, stack dependencies and keep titles and descriptions current through review. Also use for Git status, commits, branches, undo and checks. Examples include 修好这两个问题, 处理审查意见, 撤回上次提交.
 ---
 
 # Easy GitHub
@@ -10,11 +10,28 @@ English | [简体中文](references/zh-CN/skill.md)
 
 Use the user's language. Handle Git terminology, commands and identifiers yourself. Report the effect on their files, what stayed local and what reached GitHub. Preserve exact paths, refs and user content.
 
-## When to help
+## Project instructions take precedence
 
-Use the current assistant's Git and GitHub tools for the version-control part of a request. Intent can be clear from context without the word “Git”. When a request mixes coding and version control, do only the requested Git steps here. Leave editing, testing, previews, undoing an editor change and handing over files to Codex, Claude Code or the current host.
+Before planning work in a project, identify the repository and affected paths. Read the applicable `AGENTS.md`, `CLAUDE.md`, other project instructions and contribution guide. Check the relevant PR template and branch rules. Include instructions scoped to the directories being changed and recheck if the scope changes.
 
-Installation or mentioning Easy GitHub does not enable a background workflow. Never automatically copy the project, switch workspaces, save each edit, launch another agent, generate a comparison page or export files. For installation alone, report the installer's self-test result without inspecting the project. If needed, run `python3 "<skill-directory>/scripts/try_it.py"` from the installed package and check for exit zero and `status=passed`.
+**When a project rule conflicts with this Skill, follow the project rule.** Use the defaults below only for gaps. This applies to the workflow, branch and base, commit format, PR language, title, body, draft status, checks, reviews and merge method. Follow the project's own scoping rules. If applicable rules still conflict, clarify only the decision that blocks progress. A template or instruction file does not grant account access or authorize unrelated actions.
+
+## Code changes go through pull requests
+
+Use the current assistant's authorized Git and GitHub tools. Leave implementation, testing, previews and file delivery to Codex, Claude Code or the current host. Keep questions read-only and local-only work local. If publication is unavailable or outside the task's authorization, report what remains local.
+
+1. **Plan before editing.** Check the repository, working tree, current branch, upstream, intended base and open PRs. Use a task branch and a ready, non-draft PR by default. Never push directly to the default branch. Reuse an open PR only for the same outcome and intended branches.
+2. **One outcome per PR.** Could a reviewer accept, test and revert one change independently? Give it its own branch from the project base and its own PR, even when several fixes share a file or a request. Keep the code, tests, docs and required generated files for one outcome together. A PR may contain several commits. Fix feedback on that outcome in the same PR. Split unrelated findings out.
+3. **Stack only real dependencies.** If B requires A, branch B from A's current head and target A's branch. Link the parent PR and state the landing order. Verify that B's diff contains only B. When A changes or lands, recheck affected PRs in order. Retarget as needed. After a squash merge, changing the target alone can bring A back into the diff. If so, isolate B's changes on the new base without overwriting anyone's work. Verify the incremental diff, rerun relevant checks and refresh the PR.
+
+## Create and maintain each PR
+
+- **Check the full change.** Review staged changes before committing. Before publishing, confirm the repository owner, base, head and existing PR. Inspect the full committed `base...head` diff. Split out unrelated changes. Run the project's required checks for the proposed version.
+- **Write for reviewers.** Use the project's title rules and body template. Otherwise use an English Conventional Commits title with an optional scope and a concise action, such as `fix(parser): preserve empty fields`. Explain the problem, actual changes, verification and results, including checks skipped or failing. Include relevant risks, rollback steps, issue links and dependencies.
+- **Keep both fields current.** On creation and after every push, review fix or base change, reread the live PR and its entire current diff against the actual base. Update the title and description together to reflect that diff, including verification and dependencies. Keep accurate text, human edits and automation blocks. Remove obsolete claims. If the remote version or edits change unexpectedly, reconcile before writing.
+- **Verify on GitHub.** Read back the open PR, base and head branches and commit IDs, title, body and draft status. If a push succeeds but the description or title update fails, retry the metadata on that PR and report any remaining mismatch.
+- **Track the current version.** Check CI and review feedback on the latest changes. Mark pending checks as pending. When maintaining a PR, correct stale verification claims as results arrive. Only mark a review thread fixed after verifying the fix in the pushed version. Distinguish pushed code, passing checks and human approval. Never approve for another person or proactively merge.
+- **Squash on merge.** Only when authorized to merge, use **Squash and merge** so each PR adds one commit to the target branch. Recheck the target, exact reviewed head and required checks and approvals. Use the current PR title as the commit subject if it fits project rules. If squash is unavailable and the project specifies no alternative, stop and report the limitation. Verify the resulting commit on the target branch and recheck dependent PRs before proceeding.
 
 ## Git in the current project
 
@@ -24,12 +41,10 @@ Installation or mentioning Easy GitHub does not enable a background workflow. Ne
 - **Undo or switch.** Identify the precise commit, files or branch and check for work that could be lost. If the user means the assistant's last edit, use its own undo capabilities. Never assume the last edit equals the last commit. Prefer a revert commit for shared history. Preserve unrelated and uncommitted changes. Stop for ambiguous targets, conflicts or possible loss. Never silently reset, clean, force-push or rewrite history.
 - **Update.** Check the remote and upstream before syncing. Fast-forward only when safe. If histories diverge, preserve both sides and explain the choice. Verify the result after a write.
 
-## GitHub
+## Installation and existing Easy GitHub records
 
-Use the host's read-only GitHub tools to check the requested repository, PR, exact head/base, checks and reviews. Distinguish local changes, pushed commits, an open PR, passing checks and human approval. Report only what you verified.
+Installation alone starts no background workflow. Report the installer's self-test result without inspecting the project. If needed, run `python3 "<skill-directory>/scripts/try_it.py"` from the installed package and check for exit zero and `status=passed`.
 
-Remote writes need explicit authorization for the action and destination. This Skill's [GitHub adapter](references/github.md) only supports designated private `newgit-integration-*` test repositories on `github.com`. Preserve its delivery and exact-version checks. Never route around these restrictions. Explain unsupported requests and keep work local. Never approve on someone's behalf or merge.
-
-## Existing Easy GitHub records
+For managed test deliveries, use the host's authorized **read-only** tools to check the target PR, exact head and base commits, CI and reviews. Only the [experimental GitHub adapter](references/github.md) may publish or post reviews, and only in designated private `newgit-integration-*` test repositories on `github.com`. Never bypass its repository, delivery or exact-version checks by switching tools. On refusal, keep the delivery local and explain the limit.
 
 Only for an existing Easy GitHub history or delivery, consult [local recovery](references/local.md) or [team records](references/workflow.md). Keep the original and its `.handoff` directory in place. Never treat a managed draft as an ordinary checkout or start a new task to find missing history.

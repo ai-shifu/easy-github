@@ -8,7 +8,7 @@ Open Codex or Claude Code on Mac or Linux and send this message.
 Install or update Easy GitHub from https://github.com/ai-shifu/easy-github and run its self-test.
 ```
 
-Installation leaves your project alone. Keep working as usual. When you need Git, ask your assistant to check what is uncommitted or [describe another Git operation](examples.md).
+Installation leaves your project alone. Continue coding as usual. To preview the [PR workflow](examples.md), ask “Given the project rules, how would you split these changes into PRs? Just show me the plan.”
 
 If the Skill doesn't appear, refresh the Skills list or open a new chat with the same project. Try `$easy-github Check Git status without changing anything.` in Codex or `/easy-github Check Git status without changing anything.` in Claude Code.
 

@@ -2,7 +2,11 @@
 
 English | [简体中文](zh-CN/github.md) · [Skill instructions](../SKILL.md)
 
-`scripts/github_live.py` is currently a restricted experimental adapter. It only supports an explicitly specified **private repository on `github.com` whose name starts with `newgit-integration-`**. Allowed base branches are `prototype-team` and `newgit/<work_id>`; delivery heads use `newgit/<work_id>`. Do not describe it as supporting arbitrary production repositories. Do not rename or copy repositories, or disable checks, without authorization to bypass these limits.
+This page covers managed test deliveries only. For ordinary project PRs, follow the [project instructions](../SKILL.md) using the host's authorized tools.
+
+For status checks and readback, use the host's authorized read-only tools to verify the PR, exact head and base commits, CI and reviews. Both adapter commands write to GitHub. Never run them for a status check.
+
+`scripts/github_live.py` only supports an explicitly specified **private repository on `github.com` whose name starts with `newgit-integration-`**. Allowed base branches are `prototype-team` and `newgit/<work_id>`. Delivery heads use `newgit/<work_id>`. Never rename or copy repositories, disable checks or switch tools to bypass these limits.
 
 It requires an authenticated `gh` and the local bare Git directory containing the fixed delivery. Write scope must come from the user's current task or existing authorization that remains valid. The Skill's presence and earlier experiments do not grant write access to any repository. The adapter has no operations for creating repositories, initializing remote bases, `APPROVE`, or merging.
 

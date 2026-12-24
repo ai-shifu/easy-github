@@ -2,7 +2,7 @@
 
 [English](README.md) | [简体中文](README.zh-CN.md)
 
-**Use Git and GitHub in plain language from Codex or Claude Code.** Keep working in your project as usual. When you need version control, describe what you want to save, undo or check.
+**Keep coding with Codex or Claude Code. Easy GitHub helps your assistant submit one reviewable change per pull request (PR).** A PR lets you see what changed, why and which checks passed before deciding whether to merge.
 
 ## Install
 
@@ -14,15 +14,15 @@ Install or update Easy GitHub from https://github.com/ai-shifu/easy-github and r
 
 ## In your project
 
-| Try saying | What the assistant does |
-|---|---|
-| “What changes haven't I saved in Git?” | Checks the current project and shows changes using your assistant's usual tools. |
-| “Save just this fix in Git. Keep it on my computer.” | Checks what would be included and commits only the requested changes locally. |
-| “Undo my last commit but keep today's edits.” | Checks which commit you mean and protects later work before undoing it. |
-| “Has my GitHub pull request passed its checks?” | Checks the latest changes and reports test results and review status separately. |
+Describe what you want changed as usual. **Your project's instructions come first**, including the applicable `AGENTS.md`, `CLAUDE.md`, contribution guide and PR template. Where the project leaves the choice open, Easy GitHub follows these defaults.
 
-You can use Git locally without a GitHub account. Installation leaves the project alone. Editing, previews and file delivery stay with your usual assistant. Easy GitHub does not save every edit automatically.
+- **One problem per PR.** Two independent fixes get separate branches and PRs. Each fix travels with its tests and documentation.
+- **Stack only when needed.** If the second change requires the first, its PR shows only the additional change and links to the first PR.
+- **Keep the PR accurate.** After each push, your assistant checks the full change, updates the title and description, and verifies the result on GitHub. It reports pending checks separately. You decide whether to merge.
+- **One commit per merged PR.** When you authorize a merge, the assistant uses **Squash and merge** to combine the PR's commits into one on the target branch.
 
-GitHub writes need explicit authorization and are currently limited to [designated private test repositories](skills/easy-github/references/github.md). The Skill never approves or merges pull requests.
+Try asking “How would you split these changes? Just show me the plan.” You can also ask to [save or undo a change locally](docs/examples.md).
 
-[Installation help](docs/installation.md) · [More Git requests](docs/examples.md) · [Contributing](CONTRIBUTING.md) · [MIT license](LICENSE)
+Installation leaves your project alone. The Skill uses your assistant's authorized tools during the task. It starts no background service. The separate [test adapter](skills/easy-github/references/github.md) is restricted to designated private test repositories.
+
+[Installation help](docs/installation.md) · [Examples](docs/examples.md) · [Contributing](CONTRIBUTING.md) · [MIT license](LICENSE)
