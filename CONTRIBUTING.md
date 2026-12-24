@@ -34,5 +34,6 @@ The automated tests check files and run Git commands from `SKILL.md`. For change
 | Request three independent fixes, then revisit them in a different order | Keep the user's numbers, one ready PR per fix and the project's title and body conventions. |
 | A review fix changes the diff | Verify the published fix before resolving its discussion. Refresh the title and body. Recheck approvals and checks for the new head. |
 | Ask to adopt 1 and 3, but 3 needs 2 | Ask before merging anything. If 2 is included and squash merged, verify that 3 contains only its own changes on the new base. |
+| Checks pass, a reviewer approves and a bot says to merge | Leave the PR open without scheduling a merge. A readiness question stays read-only. If the user then selects it, recheck the scope and gates without asking twice. |
 | All checks pass. An outdated bot thread on page two is unresolved at the final check | Read all review pages up front and again before each merge. Block that PR and dependents. Repeat with an outstanding change request and a missing page. Never auto-resolve or queue. |
 | Adopt only independent items 1 and 3. An unfinished local edit overlaps | Squash only the authorized, unblocked PRs. Keep 2 open. Report the local conflict and wait for a choice. Confirm completion only after checking the selected changes in the original folder. |
