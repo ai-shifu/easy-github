@@ -20,6 +20,8 @@ The Skill needs no build step. Contributors use Python and Git to run offline ch
 python3 -m unittest discover -s tests -v
 ```
 
+GitHub Actions runs these tests on Ubuntu for PRs and pushes to `main` that change the Skill, its license (including the root `LICENSE`), tests or workflows. You can also run the `tests` workflow manually.
+
 Check that the installed directory contains only the intended files and that both copies of `LICENSE` match. Keep the recovery links pinned to a complete, compatible version. Never bypass the archived adapter's test-repository, delivery or exact-version checks.
 
 Use temporary repositories and simulated responses for offline tests. Keep credentials, personal logs and work state out of commits. Distinguish simulations from real reviews and external AI runs. Only perform live integration tests in an explicitly selected test repository and verify the exact commits involved.
