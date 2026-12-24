@@ -17,6 +17,8 @@ https://github.com/ai-shifu/easy-github/tree/main/skills/easy-github
 
 ## Ask for changes as usual
 
+Open the project you're already working on and tell your assistant what you want to change. It will guide you through any first-time setup. You can keep your work on your computer.
+
 > Make all three changes and show me each one separately.
 
 > Take a look at the feedback. Fix what makes sense and ask me if you're unsure.
