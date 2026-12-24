@@ -4,7 +4,7 @@
 
 **Asked AI for three changes and only want to keep two?**
 
-Keep working in Codex or Claude Code. See what changed and which checks passed for each request, then choose what to keep. If two changes need to go together, your assistant will tell you up front.
+Keep working in Codex or Claude Code. Choose which changes to use now and which to save for later. Your assistant will tell you if any need to go together.
 
 ## Install
 
@@ -15,26 +15,24 @@ Please install Easy GitHub.
 https://github.com/ai-shifu/easy-github/tree/main/skills/easy-github
 ```
 
-## Ask for changes as usual
+## Open your project and ask for changes as usual
 
-Open your project and say what you want to change. If it's your first time saving a version, you can keep it on this computer or also save a private copy of the code on GitHub.
+You can save versions on your computer without a GitHub account. You can also keep a private copy of your code on GitHub.
 
-> Make all three changes and show me each one separately.
+> Make all three changes. Show me what changed and which checks passed for each one.
 
 > Take a look at the feedback. Fix what makes sense and ask me if you're unsure.
 
-If any review feedback is still open, your assistant holds that change and tells you what needs attention.
+Your assistant holds any change with unresolved feedback and tells you why.
 
 > Keep the first and third changes. Leave the second one as it was.
 
-Your assistant checks your project on this computer and confirms what you kept.
+Your assistant checks the project on your computer and tells you which changes are in place. If updating could overwrite unfinished work, it stops and asks first.
 
-> This folder now has the first and third changes, and the second is saved for later.
+## Look back or undo a change
 
-If updating could overwrite unfinished edits, you can wait or save them separately first when it’s safe.
+> What changed yesterday? Just show me. Leave the files alone.
 
-You can also undo a change later.
-
-> Undo the first change from yesterday. Keep the rest.
+> Undo the edit you just made. Keep my other changes.
 
 [More examples](docs/examples.md) · [Contributing](CONTRIBUTING.md) · [MIT license](LICENSE)
