@@ -4,6 +4,8 @@
 
 本页只适用于受管理的测试交付。普通项目的 PR 按[项目指令](skill.md)使用当前助手已获授权的工具处理。
 
+查询状态和回读结果时，使用当前助手已获授权的只读工具核对 PR、来源和目标分支的精确提交、CI 和审查意见。适配器的两条命令都会写入 GitHub，不用于查询状态。
+
 `scripts/github_live.py` 仅支持 `github.com` 上**私有、名称以 `newgit-integration-` 开头**的明确指定仓库。允许的 base 为 `prototype-team` 或 `newgit/<work_id>`，交付 head 为 `newgit/<work_id>`。不得通过改名、复制仓库、取消检查或更换工具绕过限制。
 
 需要已登录的 `gh` 和本地固定交付所在的 bare Git 目录。写入范围必须来自用户当前任务或仍有效的已有授权；Skill 的存在和历史实验不授予任何仓库写入权限。适配器没有创建仓库、初始化远端基线、APPROVE 或 merge 操作。

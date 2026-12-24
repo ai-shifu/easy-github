@@ -34,7 +34,7 @@ Installation or mentioning Easy GitHub does not enable a background workflow. Ne
 
 For ordinary repositories, use the host's Git and GitHub tools within the authorized task and the project's workflow. Check the target repository, branch and existing PR first. Keep queries read-only and local-only requests local. Verify remote writes by reading back the PR, head and base. Distinguish pushed commits, PR status, checks and human approval. Never approve for another person or proactively merge.
 
-Managed test deliveries use the [experimental GitHub adapter](references/github.md) exclusively. It only supports designated private `newgit-integration-*` test repositories on `github.com`. Never bypass its repository, delivery or exact-version checks by switching tools. On refusal, keep the delivery local and explain the limit.
+For managed test deliveries, use the host's authorized **read-only** tools to check the target PR, exact head and base commits, CI and reviews. Only the [experimental GitHub adapter](references/github.md) may publish or post reviews, and only in designated private `newgit-integration-*` test repositories on `github.com`. Never bypass its repository, delivery or exact-version checks by switching tools. On refusal, keep the delivery local and explain the limit.
 
 ## Existing Easy GitHub records
 
