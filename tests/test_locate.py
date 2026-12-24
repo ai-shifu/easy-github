@@ -1,4 +1,5 @@
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -22,11 +23,11 @@ class LocateTests(unittest.TestCase):
         seed_project(self.root).rename(self.project)
         self.state = self.root / (self.project.name + ".handoff")
 
-    def locate(self, directory, state=None, error=None):
+    def locate(self, directory, state=None, error=None, **env):
         cmd = [sys.executable, str(ROOT / "prototype/newgit.py")]
         if state:
             cmd.extend(["--state", str(state)])
-        result = subprocess.run(cmd + ["locate"], cwd=directory, capture_output=True,
+        result = subprocess.run(cmd + ["locate"], cwd=directory, env={**os.environ, **env}, capture_output=True,
                                 encoding="utf-8", timeout=15)
         self.assertEqual(result.returncode, int(bool(error)), result.stdout + result.stderr)
         data = json.loads(result.stdout)
@@ -53,6 +54,15 @@ class LocateTests(unittest.TestCase):
         git(empty, "init")
         self.locate(empty, error="project_unavailable")
         self.assertFalse((self.root / "empty.handoff").exists())
+
+    def test_a_parent_process_cannot_redirect_discovery_to_another_project(self):
+        other = seed_project(self.root)
+        (self.project / "notes.txt").write_text("Draft")
+        found = self.locate(self.project, GIT_DIR=str(other / ".git"), GIT_WORK_TREE=str(other),
+                            GIT_COMMON_DIR=str(other / ".git"), GIT_INDEX_FILE=str(other / ".git/index"))
+        self.assertEqual(found["root"], str(self.project))
+        self.assertEqual(found["state"], str(self.state))
+        self.assertTrue(found["has_changes"])
 
     def test_find_existing_tasks_without_creating_a_lock_or_accepting_anything(self):
         manager = Prototype.initialize(self.project, self.state)

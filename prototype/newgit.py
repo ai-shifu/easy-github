@@ -23,6 +23,17 @@ class PrototypeError(Exception):
         self.code = code
 
 
+def _git_environment():
+    # Editors and Git hooks can export another project's checkout and index.
+    # Keep user settings, but let our explicit paths select the repository.
+    env = os.environ.copy()
+    for key in ("GIT_DIR", "GIT_COMMON_DIR", "GIT_WORK_TREE", "GIT_IMPLICIT_WORK_TREE",
+                "GIT_INDEX_FILE", "GIT_OBJECT_DIRECTORY", "GIT_ALTERNATE_OBJECT_DIRECTORIES",
+                "GIT_PREFIX", "GIT_SHALLOW_FILE", "GIT_GRAFT_FILE"):
+        env.pop(key, None)
+    return env
+
+
 def locate(directory: Path, state: Path | None = None):
     """Find a project's handoff directory without initializing or recovering it."""
     if state is not None:
@@ -35,7 +46,7 @@ def locate(directory: Path, state: Path | None = None):
     def inspect(*args):
         result = subprocess.run(
             ["git", "--no-optional-locks", "-C", str(directory), *args],
-            capture_output=True, encoding="utf-8")
+            capture_output=True, encoding="utf-8", env=_git_environment())
         if result.returncode:
             raise PrototypeError("project_unavailable", result.stderr.strip()
                                  or "Open a local Git project with a saved version.")
@@ -126,7 +137,7 @@ class Prototype:
         command += ["-C", str(cwd)] if cwd else ["--git-dir", str(self.repo)]
         result = subprocess.run(command + list(args), input=input, text=True, encoding="utf-8",
                                 stdout=subprocess.PIPE, stderr=subprocess.PIPE,
-                                env={**os.environ, **(env or {})})
+                                env={**_git_environment(), **(env or {})})
         if result.returncode:
             raise PrototypeError("git_error", result.stderr.strip() or result.stdout.strip())
         return result.stdout.rstrip("\n")
