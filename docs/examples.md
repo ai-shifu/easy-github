@@ -2,6 +2,12 @@
 
 [English](examples.md) | [简体中文](zh-CN/examples.md) · [Install](../README.md#install)
 
+## If nothing checks your changes automatically
+
+> What could GitHub check every time I submit a change? Suggest a first check that fits this project.
+
+> Set up GitHub to run our existing tests automatically whenever I submit a change for review.
+
 ## When you asked for several changes
 
 > Keep my original numbers. What's ready, what still needs work and what can I keep separately?
