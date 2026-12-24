@@ -41,9 +41,7 @@ Use the current assistant's authorized Git and GitHub tools. Leave implementatio
 - **Undo or switch.** Identify the precise commit, files or branch and check for work that could be lost. If the user means the assistant's last edit, use its own undo capabilities. Never assume the last edit equals the last commit. Prefer a revert commit for shared history. Preserve unrelated and uncommitted changes. Stop for ambiguous targets, conflicts or possible loss. Never silently reset, clean, force-push or rewrite history.
 - **Update.** Check the remote and upstream before syncing. Fast-forward only when safe. If histories diverge, preserve both sides and explain the choice. Verify the result after a write.
 
-## Installation and existing Easy GitHub records
-
-Installation alone starts no background workflow. Report the installer's self-test result without inspecting the project. If needed, run `python3 "<skill-directory>/scripts/try_it.py"` from the installed package and check for exit zero and `status=passed`.
+## Existing Easy GitHub records
 
 For managed test deliveries, use the host's authorized **read-only** tools to check the target PR, exact head and base commits, CI and reviews. Only the [experimental GitHub adapter](references/github.md) may publish or post reviews, and only in designated private `newgit-integration-*` test repositories on `github.com`. Never bypass its repository, delivery or exact-version checks by switching tools. On refusal, keep the delivery local and explain the limit.
 

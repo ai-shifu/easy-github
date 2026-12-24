@@ -6,10 +6,11 @@
 
 ## Install
 
-On Mac or Linux, send this message to your coding assistant.
+Send this message to your coding assistant.
 
 ```text
-Install or update Easy GitHub from https://github.com/ai-shifu/easy-github and run its self-test.
+Please install Easy GitHub.
+https://github.com/ai-shifu/easy-github/tree/main/skills/easy-github
 ```
 
 ## In your project
@@ -25,4 +26,4 @@ Try asking “How would you split these changes? Just show me the plan.” You c
 
 Installation leaves your project alone. The Skill uses your assistant's authorized tools during the task. It starts no background service. The separate [test adapter](skills/easy-github/references/github.md) is restricted to designated private test repositories.
 
-[Installation help](docs/installation.md) · [Examples](docs/examples.md) · [Contributing](CONTRIBUTING.md) · [MIT license](LICENSE)
+[Examples](docs/examples.md) · [Contributing](CONTRIBUTING.md) · [MIT license](LICENSE)

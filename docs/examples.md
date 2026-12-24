@@ -2,7 +2,7 @@
 
 [English](examples.md) | [简体中文](zh-CN/examples.md)
 
-After [installation](installation.md), keep using your coding assistant as usual. Project instructions override these defaults, including the target branch, PR language and draft status.
+After [installation](../README.md#install), keep using your coding assistant as usual. Project instructions override these defaults, including the target branch, PR language and draft status.
 
 ## From a request to a pull request
 

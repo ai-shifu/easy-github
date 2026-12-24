@@ -6,10 +6,11 @@
 
 ## 安装
 
-在 Mac 或 Linux 上，把这句话发给编程助手。
+把这句话发给编程助手。
 
 ```text
-请从 https://github.com/ai-shifu/easy-github 安装或更新 Easy GitHub，并完成自检。
+请帮我安装 Easy GitHub。
+https://github.com/ai-shifu/easy-github/tree/main/skills/easy-github
 ```
 
 ## 在自己的项目里用
@@ -25,4 +26,4 @@
 
 安装不会改动项目。技能在任务期间使用助手已获授权的工具，不启动后台服务。单独的[测试适配器](skills/easy-github/references/zh-CN/github.md)仍限指定的私有测试仓库。
 
-[安装遇到问题？](docs/zh-CN/installation.md) · [使用示例](docs/zh-CN/examples.md) · [开发与测试](CONTRIBUTING.zh-CN.md) · [MIT 许可证](LICENSE)
+[使用示例](docs/zh-CN/examples.md) · [开发与测试](CONTRIBUTING.zh-CN.md) · [MIT 许可证](LICENSE)
