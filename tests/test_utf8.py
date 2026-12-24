@@ -128,7 +128,7 @@ class Utf8BoundaryTests(unittest.TestCase):
                 from pathlib import Path
                 before = (sys.stdout.encoding, sys.stderr.encoding)
                 from prototype.github_live import GitHubReviewAdapter
-                from scripts import install_skill, run_demo
+                from scripts import run_demo
                 assert (sys.stdout.encoding, sys.stderr.encoding) == before
                 root = Path(sys.argv[1])
                 adapter = GitHubReviewAdapter("fixture/newgit-integration-utf8", root, root / "evidence")

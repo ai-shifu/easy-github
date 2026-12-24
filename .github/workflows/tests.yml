@@ -26,8 +26,12 @@ jobs:
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         with:
           python-version: ${{ matrix.python }}
-      - name: Verify the tracked Skill and download before tests can regenerate files
+      - name: Verify the tracked Skill and archive before tests can regenerate files
         run: python3 scripts/package_skill.py --check
+      - name: Check the directory agents fetch against the verified archive
+        run: |
+          unzip -q dist/easy-github.skill -d "$RUNNER_TEMP/skill"
+          diff -r skills/easy-github "$RUNNER_TEMP/skill/easy-github"
       - name: Run offline tests
         run: python3 -m unittest discover -s tests -v
       - name: Build the portable Skill
@@ -36,7 +40,3 @@ jobs:
         run: |
           git diff --exit-code -- skills/easy-github
           cmp LICENSE skills/easy-github/LICENSE
-      - name: Verify installation without touching personal Skills
-        run: |
-          python3 scripts/install_skill.py --dest "$RUNNER_TEMP/easy-github"
-          python3 scripts/install_skill.py --dest "$RUNNER_TEMP/easy-github"

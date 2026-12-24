@@ -1,7 +1,6 @@
 """Use a pre-existing folder with the installed Skill. Edits are local fixtures."""
 
 import json
-import os
 from pathlib import Path
 import re
 import shutil
@@ -29,7 +28,7 @@ class ExistingProjectTests(unittest.TestCase):
         (self.source / "index.html").write_text(self.original)
         (self.source / ".env").write_text("private fixture")
         self.skill = self.home / ".codex/skills/easy-github"
-        # Use the real installer without invoking the developer's Codex.
+        # Isolate the fixture from the developer's home and coding tools.
         binaries = self.home.parent / "bin"
         binaries.mkdir()
         (binaries / "git").symlink_to(shutil.which("git"))
@@ -70,10 +69,9 @@ class ExistingProjectTests(unittest.TestCase):
         self.assertIn("生成于", text)
         return page
 
-    def test_install_edit_reopen_recover_and_take_a_copy(self):
-        result = self.cli(ROOT / "scripts/install_skill.py", "--target", "codex", "--try-it")
-        self.assertEqual(result["status"], "installed")
-        self.assertEqual(result["example"]["status"], "passed")
+    def test_copied_skill_can_edit_reopen_recover_and_take_a_copy(self):
+        shutil.copytree(ROOT / "skills/easy-github", self.skill)
+        self.assertTrue((self.skill / "SKILL.md").is_file())
         self.assertEqual(set(self.home.iterdir()), {self.source, self.home / ".codex"})
         first = self.begin()
         start = self.task("history")
