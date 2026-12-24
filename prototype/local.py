@@ -41,6 +41,9 @@ def find_folder(folder, state=None):
     for parent in (root, *root.parents):
         if (parent.parent.name == "workspaces"
                 and (parent.parent.parent / "repo.git").is_dir()):
+            if root != parent:
+                raise PrototypeError("draft_subfolder", "Versions cover the whole draft. Open the draft "
+                                     "itself or choose a subfolder of the original project.")
             info = locate(root, state)
             if not info.get("work_id") or Path(info["root"]) != parent:
                 raise PrototypeError("invalid_workspace", "Reopen the original folder.")

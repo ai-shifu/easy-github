@@ -6,7 +6,7 @@ Use this path for personal work, including ordinary folders, Git projects with u
 
 ## Choose the right files
 
-Use the open project folder unless the user named another. A subfolder is a selection in its own right. Never guess a parent, home or installation folder. Ask for the project folder only if it is missing or ambiguous. Only files already saved to disk can be copied.
+Use the open project folder unless the user named another. An original subfolder is a selection in its own right. A managed draft has one history for the entire draft. On `draft_subfolder`, explain this scope and offer to open the full draft or start from the corresponding original subfolder. Never broaden the selection silently. Ask for the project folder only if it is missing or ambiguous. Only files already saved to disk can be copied.
 
 ```bash
 python3 "<skill-directory>/scripts/local.py" --source "<folder>" inspect

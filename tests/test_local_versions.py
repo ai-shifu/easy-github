@@ -164,6 +164,25 @@ class LocalVersionsTests(unittest.TestCase):
         self.assertEqual(page.read_text(), "on disk")
         self.assertFalse(removed.exists())
 
+    def test_draft_subfolder_cannot_expose_or_change_its_siblings(self):
+        (self.source / "selected").mkdir()
+        (self.source / "selected" / "page").write_text("original")
+        (self.source / "outside").write_text("sibling")
+        work = self.begin(self.local("inspect"))
+        root = Path(work["workspace"])
+        (root / "outside").write_text("latest draft")
+        selected = root / "selected"
+        record = self.state / "state.json"
+        before = record.read_bytes()
+        task = ["--work", work["id"], "--attempt", "1", "--handoff"]
+        for args in (["inspect"], ["save", *task, "--label", "partial"],
+                     ["restore", *task, "--version", work["original"]["id"]]):
+            with self.subTest(command=args[0]):
+                self.local(*args, source=selected, error="draft_subfolder")
+        self.assertEqual(record.read_bytes(), before)
+        self.assertEqual((root / "outside").read_text(), "latest draft")
+        self.assertEqual(self.local("inspect", source=root)["work_id"], work["id"])
+
     def test_unborn_repository_keeps_the_nested_selection_separate(self):
         self.git("init", "-b", "test")
         selected = self.source / "子项目"
