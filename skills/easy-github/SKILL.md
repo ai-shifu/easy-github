@@ -6,8 +6,6 @@ description: Use for Git and GitHub tasks, including version control when users 
 
 # Easy GitHub
 
-English | [简体中文](references/zh-CN/skill.md)
-
 Use the user's language and their names for each request. Explain what changed, what they can keep separately and what needs to go together. Say what stayed local and what reached GitHub. Keep the mechanics out of beginner-facing replies unless needed for a decision or requested. Preserve exact paths, refs and user content.
 
 ## Project instructions take precedence
