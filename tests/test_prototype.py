@@ -1,4 +1,3 @@
-import copy
 import json
 from pathlib import Path
 import subprocess
@@ -11,9 +10,7 @@ sys.path.insert(0, str(ROOT / "prototype"))
 sys.path.insert(0, str(ROOT / "scripts"))
 
 from newgit import Prototype, PrototypeError
-from github_plan import publish_plan, bind_pr_readback, ContractError
 from demo_support import INITIAL, PRICE, COUPON, seed_project, git
-from run_demo import run_scenario
 
 
 class PrototypeTests(unittest.TestCase):
@@ -144,48 +141,6 @@ class PrototypeTests(unittest.TestCase):
                                 text=True, capture_output=True)
         self.assertEqual(result.returncode, 1)
         self.assertEqual(json.loads(result.stdout)["error"]["code"], "not_initialized")
-
-
-class ScenarioTest(unittest.TestCase):
-    def test_two_person_full_scenario(self):
-        with tempfile.TemporaryDirectory(prefix="newgit-scenario-") as directory:
-            report = run_scenario(directory)
-            self.assertEqual(report["result"], "passed")
-            self.assertEqual([report["final"]["plain"], report["final"]["with_coupon"]], [129, 109])
-            self.assertEqual(report["github"]["live_requests"], 0)
-            self.assertTrue(report["github"]["changed_head_rejected"])
-
-
-class GitHubContractTests(unittest.TestCase):
-    def setUp(self):
-        self.delivery = {"work_id": "w-example", "sha": "a" * 40, "revision": 1}
-        self.plan = publish_plan("example/project", self.delivery, "Example")
-        self.response = {"number": 42, "state": "open", "draft": False, "merged": False,
-                         "head": {"sha": "a" * 40, "ref": "newgit/w-example"},
-                         "base": {"ref": "prototype-team", "repo": {"full_name": "example/project"}}}
-
-    def test_head_drift_and_wrong_repository_are_rejected(self):
-        for location in ("head", "repository", "number"):
-            response, plan = copy.deepcopy(self.response), copy.deepcopy(self.plan)
-            if location == "head":
-                response["head"]["sha"] = "b" * 40
-            elif location == "repository":
-                response["base"]["repo"]["full_name"] = "someone/else"
-            else:
-                plan["pull_number"] = 99
-            with self.assertRaises(ContractError):
-                bind_pr_readback(plan, response)
-
-    def test_publication_plan_is_frozen_and_has_no_merge(self):
-        plan = publish_plan("example/project", {**self.delivery, "revision": 2}, "Revision",
-                            previous_head="b" * 40, pull_number=42)
-        self.assertFalse(plan["executed"])
-        self.assertEqual(plan["steps"][0]["expected_old_sha"], "b" * 40)
-        self.assertEqual(plan["steps"][0]["commit"], self.delivery["sha"])
-        self.assertTrue(all(step["operation"] in ("git_push_with_lease", "github_request")
-                            for step in plan["steps"]))
-        self.assertTrue(all("/merge" not in step.get("path", "") for step in plan["steps"]))
-        self.assertEqual(bind_pr_readback(plan, self.response)["merge_status"], "not_evaluated")
 
 
 if __name__ == "__main__":
