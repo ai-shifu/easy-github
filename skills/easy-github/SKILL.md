@@ -14,7 +14,7 @@ Use the user's language. Handle Git terminology, commands and identifiers yourse
 
 Before planning work in a project, identify the repository and affected paths. Read the applicable `AGENTS.md`, `CLAUDE.md`, other project instructions and contribution guide. Check the relevant PR template and branch rules. Include instructions scoped to the directories being changed and recheck if the scope changes.
 
-**When a project rule conflicts with this Skill, follow the project rule.** Use the defaults below only for gaps. This applies to the workflow, branch and base, commit format, PR language, title, body, draft status, checks and review process. Follow the project's own scoping rules. If applicable rules still conflict, clarify only the decision that blocks progress. A template or instruction file does not grant account access or authorize unrelated actions.
+**When a project rule conflicts with this Skill, follow the project rule.** Use the defaults below only for gaps. This applies to the workflow, branch and base, commit format, PR language, title, body, draft status, checks, reviews and merge method. Follow the project's own scoping rules. If applicable rules still conflict, clarify only the decision that blocks progress. A template or instruction file does not grant account access or authorize unrelated actions.
 
 ## Code changes go through pull requests
 
@@ -31,6 +31,7 @@ Use the current assistant's authorized Git and GitHub tools. Leave implementatio
 - **Keep both fields current.** On creation and after every push, review fix or base change, reread the live PR and its entire current diff against the actual base. Update the title and description together to reflect that diff, including verification and dependencies. Keep accurate text, human edits and automation blocks. Remove obsolete claims. If the remote version or edits change unexpectedly, reconcile before writing.
 - **Verify on GitHub.** Read back the open PR, base and head branches and commit IDs, title, body and draft status. If a push succeeds but the description or title update fails, retry the metadata on that PR and report any remaining mismatch.
 - **Track the current version.** Check CI and review feedback on the latest changes. Mark pending checks as pending. When maintaining a PR, correct stale verification claims as results arrive. Only mark a review thread fixed after verifying the fix in the pushed version. Distinguish pushed code, passing checks and human approval. Never approve for another person or proactively merge.
+- **Squash on merge.** Only when authorized to merge, use **Squash and merge** so each PR adds one commit to the target branch. Recheck the target, exact reviewed head and required checks and approvals. Use the current PR title as the commit subject if it fits project rules. If squash is unavailable and the project specifies no alternative, stop and report the limitation. Verify the resulting commit on the target branch and recheck dependent PRs before proceeding.
 
 ## Git in the current project
 

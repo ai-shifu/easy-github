@@ -18,7 +18,8 @@ Describe what you want changed as usual. **Your project's instructions come firs
 
 - **One problem per PR.** Two independent fixes get separate branches and PRs. Each fix travels with its tests and documentation.
 - **Stack only when needed.** If the second change requires the first, its PR shows only the additional change and links to the first PR.
-- **Keep the PR accurate.** After each push, your assistant checks the full change, updates the title and description, and verifies the result on GitHub. It reports pending checks separately and leaves merging to you.
+- **Keep the PR accurate.** After each push, your assistant checks the full change, updates the title and description, and verifies the result on GitHub. It reports pending checks separately. You decide whether to merge.
+- **One commit per merged PR.** When you authorize a merge, the assistant uses **Squash and merge** to combine the PR's commits into one on the target branch.
 
 Try asking “How would you split these changes? Just show me the plan.” You can also ask to [save or undo a change locally](docs/examples.md).
 
