@@ -105,28 +105,58 @@ class LocalVersions(Prototype):
         self._require(sha == version["sha"], "invalid_version", "The saved version changed.")
         return sha
 
+    def _blobs(self, version):
+        """Verify a stored version before using its paths, sizes or object IDs."""
+        sha = self._verified_commit(version)
+        entries = self._git("ls-tree", "-rlz", sha, raw=True).decode().split("\0")[:-1]
+        files = {}
+        for entry in entries:
+            header, name = entry.split("\t", 1)
+            mode, kind, oid, size = header.split()
+            self._require(mode in ("100644", "100755") and kind == "blob" and size.isdecimal()
+                          and all(part.casefold() not in ("", ".", "..", ".git")
+                                  for part in name.split("/")),
+                          "invalid_version", "Unexpected file in saved version.")
+            files[name] = (mode, oid, int(size))
+        return files
+
+    @contextmanager
+    def _preview_files(self, version):
+        """Read only blobs selected by the viewer, without checking out history."""
+        files = self._blobs(version)
+        with subprocess.Popen(["git", "--git-dir", str(self.repo), "cat-file", "--batch"],
+                              stdin=subprocess.PIPE, stdout=subprocess.PIPE) as reader:
+            def read(name, room):
+                _, oid, size = files[name]
+                if size > room:
+                    return None
+                reader.stdin.write((oid + "\n").encode())
+                reader.stdin.flush()
+                header = reader.stdout.readline().split()
+                self._require(header == [oid.encode(), b"blob", str(size).encode()],
+                              "invalid_version", "Cannot preview a saved file.")
+                data = reader.stdout.read(size)
+                self._require(len(data) == size and reader.stdout.read(1) == b"\n",
+                              "invalid_version", "Incomplete preview file.")
+                return data
+
+            yield list(files), read
+            reader.stdin.close()
+            self._require(reader.wait() == 0, "invalid_version", "Could not read the preview.")
+
     def _extract(self, version, target):
         """Copy only regular blobs from a registered, immutable local version."""
-        sha = self._verified_commit(version)
-        # Text-mode subprocess pipes would silently change carriage returns in filenames.
-        entries = self._git("ls-tree", "-rz", sha, raw=True).decode().split("\0")[:-1]
-        if not entries:
+        blobs = self._blobs(version)
+        if not blobs:
             return
-        files = []
         with tempfile.TemporaryFile(dir=self.state) as request:
-            for entry in entries:
-                header, name = entry.split("\t", 1)
-                mode, kind, oid = header.split()
-                self._require(mode in ("100644", "100755") and kind == "blob"
-                              and all(part.casefold() not in ("", ".", "..", ".git")
-                                      for part in name.split("/")),
-                              "invalid_version", "Unexpected file in saved version.")
-                files.append((target / name, mode, oid))
+            for _, oid, _ in blobs.values():
                 request.write((oid + "\n").encode())
             request.seek(0)
             with subprocess.Popen(["git", "--git-dir", str(self.repo), "cat-file", "--batch"],
                                   stdin=request, stdout=subprocess.PIPE) as reader:
-                for path, mode, oid in files:
+                for name, (mode, oid, _) in blobs.items():
+                    path = target / name
                     header = reader.stdout.readline().split()
                     self._require(header[:2] == [oid.encode(), b"blob"] and len(header) == 3,
                                   "invalid_version", "Cannot read a saved file.")
@@ -142,18 +172,21 @@ class LocalVersions(Prototype):
                     path.chmod(0o700 if mode == "100755" else 0o600)
                 self._require(reader.wait() == 0, "invalid_version", "Could not read the full version.")
 
+    def _extract_verified(self, version, directory):
+        self._extract(version, directory)
+        self._require(scan(directory)["fingerprint"] == version["fingerprint"],
+                      "invalid_version", "Restored files did not match the saved version.")
+
     def _activate(self, work, version):
         # Preparing a fresh attempt leaves the previous workspace and its
         # excluded files in place. Preserving the base also preserves review rules.
         parent = self.state / "workspaces"
         self._require(not parent.is_symlink(), "invalid_state", "Unexpected workspace link.")
         base = work.get("base", version["sha"])
-        def populate(directory):
-            self._extract(version, directory)
-            self._require(scan(directory)["fingerprint"] == version["fingerprint"],
-                          "invalid_version", "Restored files did not match the saved version.")
-        result = self._new_attempt(work, base, work.get("onto_delivery_id"), populate=populate)
+        result = self._new_attempt(work, base, work.get("onto_delivery_id"),
+                                   populate=lambda directory: self._extract_verified(version, directory))
         work["active_version"] = version["id"]
+        work.pop("before_edit", None)
         return result
 
     def begin(self, info, fingerprint, title, tool):
@@ -217,36 +250,59 @@ class LocalVersions(Prototype):
                           "invalid_workspace", "The selected folder no longer belongs to this task.")
             yield data, work, root
 
-    def history(self, info, work_id, preview=False, selected=None, language="en"):
-        with self._task(info, work_id) as (_, work, root):
-            with tempfile.TemporaryDirectory(dir=self.state) as scratch:
-                draft = Path(scratch) / "draft"
-                if preview:
-                    draft.mkdir()
-                report = scan(root, draft if preview else None)
-                versions = work["versions"]
-                matches = [v["id"] for v in versions if v["fingerprint"] == report["fingerprint"]]
-                rows = [dict(v) for v in versions] + [dict(id="draft", kind="draft",
-                        label="", created_at="", fingerprint=report["fingerprint"])]
-                result = {"title": work["title"], "work_id": work_id, "workspace": str(root),
-                          "attempt": work["attempt"], "versions": rows, "draft_matches": matches,
-                          "excluded": report["excluded"]}
-                if preview:
-                    pages = []
-                    for index, version in enumerate(versions):
-                        path = Path(scratch) / str(index)
-                        path.mkdir()
-                        self._extract(version, path)
-                        pages.append(dict(version, path=path))
-                    pages.append(dict(rows[-1], path=draft))
-                    file = render_preview(Path(scratch), work["title"], pages, selected or "draft", language)
-                    destination = self.state / (self._id("preview") + ".html")
-                    file.chmod(0o600)
-                    file.rename(destination)
-                    result["preview"] = str(destination)
-                return result
+    def history(self, info, work_id, preview=False, selected=None, language="en", *, attempt=None):
+        with self._task(info, work_id, attempt) as (_, work, root):
+            return self._view(work, root, preview, selected, language)
 
-    def save_or_restore(self, info, work_id, attempt, handoff, *, label="", version_id=None):
+    def before_edit(self, info, work_id, attempt, handoff, fingerprint):
+        """Protect exactly the inspected draft before returning it to the coding tool."""
+        self._require(handoff, "handoff_required", "Stop writing to this draft before starting another edit.")
+        with self._task(info, work_id, attempt) as (data, work, root):
+            version = next((v for v in reversed(work["versions"]) if v["fingerprint"] == fingerprint), None)
+            with tempfile.TemporaryDirectory(dir=self.state) as scratch:
+                folder = Path(scratch)
+                if version:
+                    # A valid commit ref alone does not guarantee the files can be restored.
+                    self._extract_verified(version, folder)
+                report = scan(root, None if version else folder)
+                self._require(report["fingerprint"] == fingerprint, "draft_changed",
+                              "The draft changed. Check it again before editing.")
+                if not version:
+                    version = self._version(work, folder, report, "checkpoint", "")
+            # A later named save or a reused version can put this anywhere in history.
+            if work.get("before_edit") != version["id"]:
+                work["before_edit"] = version["id"]
+                self._save(data)
+            return {"status": "protected", "version": version, "workspace": str(root),
+                    "attempt": attempt, "excluded": report["excluded"]}
+
+    def _view(self, work, root, preview, selected, language):
+        work_id = work["id"]
+        with tempfile.TemporaryDirectory(dir=self.state) as scratch:
+            draft = Path(scratch) / "draft"
+            if preview:
+                draft.mkdir()
+            report = scan(root, draft if preview else None)
+            versions = work["versions"]
+            matches = [v["id"] for v in versions if v["fingerprint"] == report["fingerprint"]]
+            rows = [dict(v) for v in versions] + [dict(id="draft", kind="draft",
+                    label="", created_at="", fingerprint=report["fingerprint"])]
+            result = {"title": work["title"], "work_id": work_id, "workspace": str(root),
+                      "fingerprint": report["fingerprint"], "before_edit": work.get("before_edit"),
+                      "attempt": work["attempt"], "versions": rows, "draft_matches": matches,
+                      "excluded": report["excluded"]}
+            if preview:
+                pages = [*versions, dict(rows[-1], path=draft)]
+                file = render_preview(Path(scratch), work["title"], pages, selected or "draft",
+                                      language, saved_files=self._preview_files)
+                destination = self.state / (self._id("preview") + ".html")
+                file.chmod(0o600)
+                file.rename(destination)
+                result["preview"] = str(destination)
+            return result
+
+    def save_or_restore(self, info, work_id, attempt, handoff, *, label="", version_id=None,
+                        language="en"):
         self._require(handoff, "handoff_required", "Stop writing to this draft before saving or restoring.")
         with self._task(info, work_id, attempt) as (data, work, root):
             target = None
@@ -267,14 +323,44 @@ class LocalVersions(Prototype):
                               "version": target, "backup": saved, "previous_workspace": str(root),
                               "excluded": report["excluded"]}
                 self._save(data)
-                return result
+            # Render the exact draft that was just saved or restored while the lock is held.
+            # A display failure must never cause an already recorded action to be repeated.
+            try:
+                shown = self._view(work, Path(work["workspace"]), True, None, language)
+                self._require(shown["fingerprint"] == result["version"]["fingerprint"],
+                              "draft_changed", "The draft changed while preparing the preview.")
+                result.update(preview=shown["preview"], fingerprint=shown["fingerprint"])
+            except (OSError, ValueError, PrototypeError) as error:
+                result["preview_error"] = str(error)
+            return result
+
+
+def run(args):
+    info = find_folder(args.source or Path("."), args.state)
+    store = LocalVersions(Path(info["state"]))
+    if args.command == "inspect":
+        return {**info, **scan(Path(info["root"]))}
+    if args.command == "begin":
+        return store.begin(info, args.fingerprint, args.title, args.tool)
+    if args.command == "before-edit":
+        return store.before_edit(info, args.work, args.attempt, args.handoff, args.fingerprint)
+    if args.command in ("history", "preview", "edited"):
+        return store.history(info, args.work, args.command != "history", getattr(args, "version", None),
+                             getattr(args, "lang", "en"), attempt=getattr(args, "attempt", None))
+    if args.command == "export":
+        from export_files import export_folder
+        return export_folder(store, info, args.work, args.version, args.dest,
+                             attempt=args.attempt, fingerprint=args.fingerprint,
+                             handoff=args.handoff, language=args.lang)
+    return store.save_or_restore(info, args.work, args.attempt, args.handoff, language=args.lang,
+                                 label=getattr(args, "label", ""), version_id=getattr(args, "version", None))
 
 
 def main():
     for stream in (sys.stdout, sys.stderr):
         stream.reconfigure(encoding="utf-8")
     parser = JsonArgumentParser(description=__doc__)
-    parser.add_argument("--source", type=Path, default=Path("."))
+    parser.add_argument("--source", type=Path)
     parser.add_argument("--state", type=Path)
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("inspect")
@@ -282,34 +368,26 @@ def main():
     begin.add_argument("--fingerprint", required=True)
     begin.add_argument("--title", required=True)
     begin.add_argument("--tool", required=True)
-    for name in ("history", "preview", "save", "restore"):
+    for name in ("history", "before-edit", "preview", "edited", "save", "restore", "export"):
         command = commands.add_parser(name)
         command.add_argument("--work", required=True)
-        if name == "preview":
+        if name not in ("history", "before-edit"):
             command.add_argument("--lang", choices=["en", "zh-CN"], default="en")
-            command.add_argument("--version")
-        if name in ("save", "restore"):
-            command.add_argument("--attempt", type=int, required=True)
+        if name in ("preview", "restore", "export"):
+            command.add_argument("--version", required=name != "preview")
+        if name in ("before-edit", "edited", "save", "restore", "export"):
+            command.add_argument("--attempt", type=int, required=name != "export")
+        if name in ("before-edit", "save", "restore", "export"):
             command.add_argument("--handoff", action="store_true")
         if name == "save":
             command.add_argument("--label", required=True)
-        if name == "restore":
-            command.add_argument("--version", required=True)
+        if name == "export":
+            command.add_argument("--dest", type=Path)
+        if name in ("before-edit", "export"):
+            command.add_argument("--fingerprint", required=name == "before-edit")
     try:
         args = parser.parse_args()
-        info = find_folder(args.source, args.state)
-        store = LocalVersions(Path(info["state"]))
-        if args.command == "inspect":
-            result = {**info, **scan(Path(info["root"]))}
-        elif args.command == "begin":
-            result = store.begin(info, args.fingerprint, args.title, args.tool)
-        elif args.command in ("history", "preview"):
-            result = store.history(info, args.work, args.command == "preview",
-                                   getattr(args, "version", None), getattr(args, "lang", "en"))
-        else:
-            result = store.save_or_restore(info, args.work, args.attempt, args.handoff,
-                                           label=getattr(args, "label", ""),
-                                           version_id=getattr(args, "version", None))
+        result = run(args)
         print(json.dumps(result, ensure_ascii=False))
         return 0
     except (PrototypeError, OSError, ValueError, KeyError, TypeError) as error:

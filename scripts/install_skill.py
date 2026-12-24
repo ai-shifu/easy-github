@@ -24,6 +24,11 @@ KNOWN_MANIFESTS = {
     "0.1.2": "3889d2bf115a7cc5d5a3d05f21335eb2413d7650c1c04a2beb331237df2dc906",  # 513742e
     "0.1.3": "51a7673f48a6f7b6cecb56b38ea9f6c316d3a581ee3f68e1ae55b32e06ab8efe",  # 9b3272a
     "0.1.4": "58c4bc9cfac308fdd82f4e3bcf2e8b31eb9ded30b61167485e74a029d262ec77",  # 6526e85
+    "0.2.0": "4fa27ddbffb216e8e5b8b9b45b650243b5973ff6435d1f9f8a6046e87999e832",  # ff96577
+    "0.3.0": "438335d2ee1a6cfa6f801810f3a76dfaa1984ffa92d1413ef23dd2b776cba51e",  # 0fa5792
+    "0.3.1": "a05b3ab825d8156645d58058da1934a41d96cf7bbadd981624549f3d2058acd7",  # 071fef1
+    "0.4.0": "672f69bef18b5c0b21c54d372805f2f5fa7ff93b2c5b01b4603cf295ea18567a",  # 94aff5e
+    "0.5.0": "ef7494526b21ed1a5d33990a4b9615af18b1cba8618e630cfa73dc72b61c6e5e",  # de97574
 }
 
 
@@ -174,6 +179,16 @@ def _upgrade(destination, version, payloads):
             or not _matches(destination, original)):
         raise InstallError(refusal)
 
+    # Only upgrades need an atomic directory exchange. Check before staging.
+    operation = "renameatx_np" if sys.platform == "darwin" else "renameat2"
+    try:
+        import ctypes
+        getattr(ctypes.CDLL(None), operation)
+    except (AttributeError, ImportError, OSError) as error:
+        raise InstallError(
+            f"Safe upgrades require Python ctypes and system support for {operation}. "
+            "The installation was left unchanged.") from error
+
     # Stage on the same volume, outside the host's skills search path.
     parent = destination.parent.resolve(strict=True)
     root = parent.parent if parent.name == "skills" else parent
@@ -252,20 +267,19 @@ def _install_for_example(target, dest):
 
 
 def _run_example(directory):
-    # Ignore Python environment and site customizations, but allow try_it.py
-    # to import the sibling newgit.py from the verified installation.
+    # Ignore Python environment and site customizations.
     try:
         run = subprocess.run([sys.executable, "-E", "-S", "-B", str(directory / "scripts" / "try_it.py")],
                              capture_output=True, encoding="utf-8", timeout=60)
     except (subprocess.SubprocessError, UnicodeError) as error:
-        raise InstallError("The example could not complete.") from error
+        raise InstallError("The self-test could not complete.") from error
     try:
         example = json.loads(run.stdout)
     except ValueError:
-        raise InstallError(run.stderr.strip() or "The example returned no valid result.") from None
+        raise InstallError(run.stderr.strip() or "The self-test returned no valid result.") from None
     if run.returncode or not isinstance(example, dict) or example.get("status") != "passed":
         detail = example.get("error") if isinstance(example, dict) else None
-        raise InstallError(detail.get("message") if isinstance(detail, dict) else "The example did not pass.")
+        raise InstallError(detail.get("message") if isinstance(detail, dict) else "The self-test did not pass.")
     return example
 
 
@@ -342,7 +356,9 @@ def main():
     destination.add_argument("--dest", type=Path,
                              help="Absolute path to a custom skill directory")
     parser.add_argument("--try-it", action="store_true",
-                        help="Install or upgrade a recognized, unchanged release and run the local example")
+                        help="Install or upgrade an unchanged release and run a temporary self-test")
+    parser.add_argument("--lang", choices=("en", "zh-CN"), default="en",
+                        help="Language for the suggested first message")
     args = parser.parse_args()
     result = {}
     try:
@@ -359,11 +375,14 @@ def main():
                 result["next_step"] = "Refresh your skills or open a new session if Easy GitHub isn't listed."
             if not args.dest:
                 command = "/easy-github" if args.target == "claude" else "$easy-github"
-                result["prompt"] = command + " Show me the example."
+                prompt = ("检查当前项目的 Git 状态，告诉我哪些改动还没提交，先别改动。"
+                          if args.lang == "zh-CN" else
+                          "Check Git status in this project. What is uncommitted? Leave everything unchanged.")
+                result["prompt"] = f"{command} {prompt}"
         else:
             result = install(destination=destination_for(args.target, args.dest))
     except (InstallError, OSError) as error:
-        prefix = "The Skill is installed, but the local example failed. " if result else ""
+        prefix = "The Skill is installed, but its self-test failed. " if result else ""
         print(json.dumps({**result, "error": prefix + str(error)}, ensure_ascii=False), file=sys.stderr)
         return 1
     print(json.dumps(result, ensure_ascii=False, indent=2))

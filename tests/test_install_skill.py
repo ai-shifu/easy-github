@@ -222,9 +222,9 @@ print(json.dumps({"id": request["id"], "result": {"data": [{"cwd": cwd, "skills"
             self.assertEqual(Path(result["path"]), self.codex)
             self.assertEqual(result["host_discovery"], "unverified")
             self.assertIn("new session", result["next_step"])
-            self.assertTrue(result["prompt"].startswith("$easy-github "))
-            self.assertEqual(result["example"], {"status": "passed", "mode": "local_example",
-                                                "original": "Hello", "delivered": "Welcome", "draft": "Draft"})
+            self.assertTrue(result["prompt"].startswith("$easy-github Check Git status"))
+            self.assertFalse((self.home / "Easy GitHub").exists())
+            self.assertEqual(result["example"], {"status": "passed", "mode": "local_git"})
 
     def test_codex_recognizes_shared_copy_and_link_and_refuses_ambiguous_installs(self):
         self.assertEqual(self.invoke("--dest", self.shared)["status"], "installed")
@@ -238,9 +238,9 @@ print(json.dumps({"id": request["id"], "result": {"data": [{"cwd": cwd, "skills"
         self.assertEqual(result["host_discovery"], "codex_cli_verified")
         self.assertEqual(Path(result["path"]), self.shared)
         self.assertFalse(self.codex.exists())
-        claude = self.invoke("--target", "claude")
+        claude = self.invoke("--target", "claude", "--lang", "zh-CN")
         self.assertEqual(claude["status"], "installed")
-        self.assertTrue(claude["prompt"].startswith("/easy-github "))
+        self.assertTrue(claude["prompt"].startswith("/easy-github 检查当前项目的 Git 状态"))
         install(destination=self.codex)
         self.assertIn("both", self.invoke(success=False)["error"])
         self.assertTrue(self.shared.is_symlink())
@@ -269,6 +269,13 @@ print(json.dumps({"id": request["id"], "result": {"data": [{"cwd": cwd, "skills"
         self.assertFalse((self.home / "ran").exists())
         self.assertEqual(script.read_text(), changed)
         self.assertFalse(self.codex.exists())
+
+    def test_fresh_install_needs_no_atomic_directory_exchange(self):
+        with patch.object(sys, "platform", "linux"), patch("ctypes.CDLL", return_value=object()):
+            result, path = _install_for_example(None, self.codex)
+            self.assertEqual(result["status"], "installed")
+            self.assertEqual(path, self.codex)
+            self.assertEqual(_install_for_example(None, self.codex)[0]["status"], "unchanged")
 
     def test_unsupported_or_unknown_git_version_stops_before_installation(self):
         git = self.home / "git"
@@ -314,6 +321,13 @@ class AutomaticUpgradeTests(unittest.TestCase):
                            "files_sha256": {"SKILL.md": digest}}).encode()
         (self.destination / "manifest.json").write_bytes(data)
         return hashlib.sha256(data).hexdigest()
+
+    def test_upgrade_checks_exchange_support_before_staging(self):
+        with patch.object(sys, "platform", "linux"), patch("ctypes.CDLL", return_value=object()):
+            with self.assertRaisesRegex(InstallError, "renameat2"):
+                _install_for_example(None, self.destination)
+        self.assertFalse(list(self.home.rglob(".easy-github-upgrade-*")))
+        self.assertEqual((self.destination / "SKILL.md").read_bytes(), b"old release")
 
     def test_upgrade_uses_existing_shared_install_and_removes_pristine_staging(self):
         with self.assertRaises(InstallError):

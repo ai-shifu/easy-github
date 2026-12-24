@@ -1,3 +1,4 @@
+from datetime import datetime, timezone
 import json
 from pathlib import Path
 import re
@@ -28,11 +29,11 @@ class VersionViewTests(unittest.TestCase):
 
     def test_all_versions_remain_visible_after_removing_temporary_exports(self):
         versions = [self.version(k) for k in ("original", "saved", "backup", "draft")]
-        titles = ["小麦面包房", "欢迎光临", "今日面包已出炉", "欢迎光临"]
+        titles = ["项目主页", "项目介绍", "最近更新", "项目介绍"]
         for item, title in zip(versions, titles):
             (item["path"] / "abc.txt").write_text("notes", encoding="utf-8")
             (item["path"] / "index.html").write_text(f"<h1>{title}</h1>", encoding="utf-8")
-        output = render_preview(self.directory, "面包店", versions, "saved", "zh-CN")
+        output = render_preview(self.directory, "项目主页", versions, "saved", "zh-CN")
         for item in versions:
             shutil.rmtree(item["path"])
         markup, data = self.read(output)
@@ -44,6 +45,33 @@ class VersionViewTests(unittest.TestCase):
                 {"name": "index.html", "html": f"<h1>{title}</h1>"},
                 {"name": "abc.txt", "text": "notes"},
             ])
+
+    def test_generated_time_is_fixed_and_messages_distinguish_saved_versions_from_drafts(self):
+        versions = [self.version(k) for k in ("original", "saved", "backup", "draft")]
+        for language in ("en", "zh-CN"):
+            with self.subTest(language=language):
+                start = datetime.now(timezone.utc).replace(microsecond=0)
+                output = render_preview(self.directory, "Project", versions, "draft", language)
+                end = datetime.now(timezone.utc)
+                markup, data = self.read(output)
+                generated = datetime.fromisoformat(data["generated_at"])
+                self.assertLessEqual(start, generated)
+                self.assertLessEqual(generated, end)
+                self.assertEqual(generated.microsecond, 0)
+                self.assertIn("new Date(generated_at).toLocaleString", markup)
+                self.assertIn("timeStyle:'medium'", markup)
+                self.assertIn("不会自动刷新", markup)
+                self.assertIn("open the new link", markup)
+                first, saved, backup, draft = [row["prompts"] for row in data["versions"]]
+                self.assertIn("第 1 版" if language == "zh-CN" else "version 1", first[0])
+                self.assertIn("第 2 版" if language == "zh-CN" else "version 2", saved[1])
+                self.assertIn("第 3 版" if language == "zh-CN" else "version 3", backup[0])
+                self.assertIn("留一版" if language == "zh-CN" else "Save", draft[0])
+                self.assertIn("当前草稿" if language == "zh-CN" else "current draft", draft[1])
+                self.assertNotIn("4", draft[1])
+                for row in data["versions"]:
+                    self.assertIn("新文件夹" if language == "zh-CN" else "new folder", row["prompts"][1])
+                output.unlink()
 
     def test_project_content_is_inert_and_page_is_sandboxed(self):
         label = '</script><script>alert("no")</script>'

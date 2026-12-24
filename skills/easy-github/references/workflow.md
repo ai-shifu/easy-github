@@ -2,7 +2,7 @@
 
 English | [简体中文](zh-CN/workflow.md) · [Skill instructions](../SKILL.md)
 
-Use this only for explicit team handoffs and reviews. For a copy of the current files, personal saves, preview or recovery, follow [local versions](local.md). Keep local tasks separate from team deliveries. If the existing store was created for personal use, choose a separate team state directory for a committed baseline.
+This reference covers existing Easy GitHub team records and the restricted test adapter. For everyday Git or GitHub questions, use the [Skill instructions](../SKILL.md). For an existing personal draft, use [local recovery](local.md). Never create a parallel workspace just to handle a regular PR.
 
 Below, `<skill-directory>` is the installation directory containing `SKILL.md`. Call its `scripts/` using absolute paths so commands do not depend on the current working directory. Use IDs, attempts, SHAs, and workspace paths returned by the program. Commands return JSON; a nonzero exit code means the operation did not complete.
 
@@ -17,7 +17,7 @@ This only looks up the project. A request to look around ends here. `root`, `hea
 - `new` suggests a path without creating anything. If the user wants to start, use the returned `source` and `state` to initialize once and run `start`. If they expected earlier work, find its location first. Never initialize just to answer a question.
 - `existing` lists `tasks`. From a task folder the list contains only the open task, identified by `work_id`, even with a custom state path. If `delivered_attempt` differs from `attempt`, the last delivery belongs to an older draft. Before editing or delivering, run `--state "<state-directory>" locate --source "<workspace>"` and require that `work_id` matches the chosen task. Check its latest attempt via `status`. Never silently replace a missing workspace.
 - When starting from the source, `has_changes` flags uncommitted work that will be left out. On an existing project, `source_changed` means the source HEAD moved since setup. Explain the difference and resolve any uncertainty about which version to use before starting. Changes inside an open task are its draft.
-- For a missing project or a folder with no commit, offer the temporary example or ask the user to open an existing project. Do not initialize Git for them unasked. On ambiguous or invalid state, leave the files alone and identify the right project or task first.
+- A team handoff requires a repository with a commit. If the project or state is unclear, identify the existing record before proceeding. Never initialize Git without authorization.
 
 ## Initialize and resume
 

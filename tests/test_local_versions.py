@@ -18,7 +18,7 @@ class LocalVersionsTests(unittest.TestCase):
         temp = tempfile.TemporaryDirectory(prefix="easy-local-")
         self.addCleanup(temp.cleanup)
         self.root = Path(temp.name).resolve()
-        self.source = self.root / "小麦 面包房"
+        self.source = self.root / "我的 项目"
         self.source.mkdir()
         self.state = self.root / (self.source.name + ".handoff")
         self.env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
@@ -45,10 +45,68 @@ class LocalVersionsTests(unittest.TestCase):
         subprocess.run(["git", "-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid",
                         *args], cwd=self.source, env=self.env, check=True, capture_output=True, timeout=15)
 
+    def test_before_edit_protects_each_round_without_a_manual_save(self):
+        (self.source / "note").write_text("original")
+        work = self.begin(self.local("inspect"))
+        task = ["--work", work["id"]]
+        draft = Path(work["workspace"])
+
+        def protect(history):
+            return self.local("before-edit", *task, "--attempt", str(history["attempt"]),
+                              "--fingerprint", history["fingerprint"], "--handoff")
+
+        first = protect(self.local("history", *task))
+        self.assertEqual(first["status"], "protected")
+        self.assertEqual(first["version"], work["original"])
+        self.assertEqual(first["workspace"], str(draft))
+        (draft / "note").write_text("first edit")
+        (draft / ".env").write_text("private")
+        edited = self.local("edited", *task, "--attempt", "1")
+        self.assertEqual(edited["before_edit"], work["original"]["id"])
+
+        second = protect(edited)
+        checkpoint = second["version"]
+        self.assertEqual(checkpoint["kind"], "checkpoint")
+        self.assertEqual(checkpoint["fingerprint"], edited["fingerprint"])
+        self.assertIn(".env", [item["path"] for item in second["excluded"]])
+        self.assertEqual(protect(edited)["version"], checkpoint)
+        (draft / "note").write_text("second edit")
+        history = self.local("history", *task)
+        self.assertEqual(history["before_edit"], checkpoint["id"])
+        self.assertEqual([v["kind"] for v in history["versions"]], ["original", "checkpoint", "draft"])
+        restored = self.local("restore", *task, "--attempt", "1", "--handoff",
+                              "--version", history["before_edit"])
+        active = Path(restored["workspace"])
+        self.assertEqual((active / "note").read_text(), "first edit")
+        self.assertFalse((active / ".env").exists())
+        self.assertEqual(restored["backup"]["fingerprint"], history["fingerprint"])
+        current = self.local("history", *task)
+        self.assertIsNone(current.get("before_edit"))
+        self.assertEqual(protect(current)["version"], checkpoint)
+        self.assertEqual((self.source / "note").read_text(), "original")
+
+    def test_before_edit_checks_the_current_draft_and_reuses_the_latest_named_save(self):
+        (self.source / "note").write_text("first")
+        work = self.begin(self.local("inspect"))
+        task = ["--work", work["id"]]
+        draft = Path(work["workspace"]) / "note"
+        saved = self.local("save", *task, "--attempt", "1", "--handoff", "--label", "keep")["version"]
+        args = ["before-edit", *task, "--fingerprint", saved["fingerprint"]]
+        self.local(*args, "--attempt", "1", error="handoff_required")
+        self.local(*args, "--attempt", "2", "--handoff", error="stale_attempt")
+        draft.write_text("changed")
+        self.local(*args, "--attempt", "1", "--handoff", error="draft_changed")
+        self.assertEqual(draft.read_text(), "changed")
+        self.assertIsNone(self.local("history", *task).get("before_edit"))
+        draft.write_text("first")
+        result = self.local(*args, "--attempt", "1", "--handoff")
+        self.assertEqual(result["version"], saved)
+        self.assertEqual(len(self.local("history", *task)["versions"]), 3)
+
     def test_preview_save_restore_and_recover_the_previous_draft(self):
         page = "index.html"
         image = "图片\r样本.bin"
-        original = "<h1>小麦面包房</h1>\r\n".encode()
+        original = "<h1>项目主页</h1>\r\n".encode()
         binary = b"\xff\x00\x13\r\n"
         (self.source / page).write_bytes(original)
         (self.source / ".gitattributes").write_text("*.html text eol=lf\n")
@@ -68,23 +126,23 @@ class LocalVersionsTests(unittest.TestCase):
         self.assertFalse((draft / ".env").exists())
 
         task = ["--work", work["id"]]
-        saved_page = "<h1>欢迎光临</h1>"
+        saved_page = "<h1>项目介绍</h1>"
         (draft / page).write_text(saved_page, encoding="utf-8")
-        saved = self.local("save", *task, "--attempt", "1", "--handoff", "--label", "欢迎版",
+        saved = self.local("save", *task, "--attempt", "1", "--handoff", "--label", "介绍版",
                            source=draft)["version"]
-        current_page = "<h1>今日面包已出炉</h1>"
+        current_page = "<h1>最近更新</h1>"
         (draft / page).write_text(current_page, encoding="utf-8")
         (draft / image).unlink()
         (draft / "new.txt").write_text("new")
         (draft / ".env").write_text("draft only")
         history = self.local("history", *task)
         self.assertEqual([v["kind"] for v in history["versions"]], ["original", "saved", "draft"])
-        self.assertEqual(history["versions"][1]["label"], "欢迎版")
+        self.assertEqual(history["versions"][1]["label"], "介绍版")
         self.assertEqual(history["draft_matches"], [])
         preview = self.local("preview", *task, "--lang", "zh-CN", "--version", saved["id"])
         markup = Path(preview["preview"]).read_text(encoding="utf-8")
         self.assertIn('<html lang="zh-CN">', markup)
-        for title in ("小麦面包房", "欢迎光临", "今日面包已出炉"):
+        for title in ("项目主页", "项目介绍", "最近更新"):
             self.assertIn(title, markup)
         self.assertNotIn("draft only", markup)
 
@@ -131,6 +189,8 @@ class LocalVersionsTests(unittest.TestCase):
         draft = Path(first["workspace"]) / "note.txt"
         draft.write_text("unsaved")
         task = ["--work", first["id"], "--attempt", "1"]
+        self.local("before-edit", *task, "--handoff", "--fingerprint", info["fingerprint"],
+                   source=Path(second["workspace"]), error="wrong_task")
         self.local("save", *task, "--label", "keep", error="handoff_required")
         self.local("restore", *task, "--version", first["original"]["id"], error="handoff_required")
         self.local("restore", *task, "--handoff", "--version", second["original"]["id"],

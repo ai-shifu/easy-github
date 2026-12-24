@@ -1,80 +1,58 @@
 #!/usr/bin/env python3
-"""Try saving, previewing and restoring simulated edits in a temporary folder."""
+"""Verify local Git in a disposable repository without touching the user's project."""
 
 import json
 import os
 from pathlib import Path
 import shutil
+import subprocess
 import sys
 import tempfile
 
 
-def example(root):
-    from local import LocalVersions, find_folder, scan
+def check_git(root, executable):
+    # Keep the caller's repository, index, hooks and identity out of the check.
+    env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
+    env.update(HOME=str(root), XDG_CONFIG_HOME=str(root), GIT_CONFIG_NOSYSTEM="1",
+               GIT_ATTR_NOSYSTEM="1", GIT_TEMPLATE_DIR="", GIT_CONFIG_GLOBAL=os.devnull,
+               GIT_CEILING_DIRECTORIES=str(root.parent), GIT_ALLOW_PROTOCOL="")
 
-    source = root / "original"
-    source.mkdir()
-    title = source / "title.txt"
-    title.write_text("Hello\n", encoding="utf-8")
+    def git(*args):
+        result = subprocess.run([executable, *args], cwd=root, env=env, capture_output=True, timeout=10)
+        if result.returncode:
+            raise ValueError(result.stderr.decode("utf-8", "replace").strip() or "Git command failed.")
+        return result.stdout
 
-    info = find_folder(source, root / "original.handoff")
-    project = LocalVersions(Path(info["state"]))
-    task = project.begin(info, scan(source)["fingerprint"], "Change the homepage title", "simulation")
-    draft = Path(task["workspace"]) / title.name
-    if draft.read_bytes() != title.read_bytes():
-        raise ValueError("The working copy did not match the original.")
-    draft.write_text("Welcome\n", encoding="utf-8")
-    info = find_folder(source, project.state)
-    saved = project.save_or_restore(info, task["id"], task["attempt"], handoff=True, label="Welcome")
-    draft.write_text("Draft\n", encoding="utf-8")
-
-    preview = project.history(info, task["id"], preview=True)
-    page = Path(preview["preview"]).read_text(encoding="utf-8")
-    if not all(json.dumps(text + "\n") in page for text in ("Hello", "Welcome", "Draft")):
-        raise ValueError("The preview did not include all three titles.")
-    restored = project.save_or_restore(info, task["id"], task["attempt"], handoff=True,
-                                       version_id=saved["version"]["id"])
-    recovered = project.save_or_restore(info, task["id"], restored["attempt"], handoff=True,
-                                        version_id=restored["backup"]["id"])
-    if (Path(recovered["workspace"]) / title.name).read_bytes() != draft.read_bytes():
-        raise ValueError("The backup did not match the previous draft.")
-
-    result = {
-        "original": title.read_text(encoding="utf-8").rstrip("\n"),
-        # Keep the original output key for installers. This version stays local.
-        "delivered": (Path(restored["workspace"]) / title.name).read_text(encoding="utf-8").rstrip("\n"),
-        "draft": draft.read_text(encoding="utf-8").rstrip("\n"),
-    }
-    if result != {"original": "Hello", "delivered": "Welcome", "draft": "Draft"}:
-        raise ValueError("The original, saved version and draft did not match the expected titles.")
-    return {"status": "passed", "mode": "local_example", **result}
+    git("init", "-q", "-b", "check")
+    if not (root / ".git").is_dir():
+        raise ValueError("Git did not initialize the temporary repository.")
+    file = root / "check.txt"
+    file.write_bytes(b"saved\n")
+    git("add", "--", file.name)
+    git("-c", "user.name=Easy GitHub", "-c", "user.email=check@example.invalid",
+        "commit", "-q", "-m", "test: verify local Git")
+    if git("show", "HEAD:check.txt") != b"saved\n":
+        raise ValueError("Git did not save the expected content.")
+    file.write_bytes(b"changed\n")
+    if git("diff", "--name-only", "--", file.name).splitlines() != [b"check.txt"]:
+        raise ValueError("Git did not detect the change.")
+    git("restore", "--source=HEAD", "--", file.name)
+    if file.read_bytes() != b"saved\n" or git("status", "--porcelain"):
+        raise ValueError("Git did not restore the saved file.")
 
 
 def main():
     if sys.platform not in ("darwin", "linux") or sys.version_info < (3, 11):
         return fail("unsupported_runtime", "Use Python 3.11 or later on macOS or Linux.")
-    if not shutil.which("git"):
-        return fail("missing_git", "Git is required to run the local example.")
-
-    # Keep this standalone process independent of the caller's Git repository,
-    # custom configuration, hooks and signing setup. Only local fetches are needed.
-    for key in list(os.environ):
-        if key.startswith("GIT_"):
-            del os.environ[key]
-    os.environ.update(GIT_CONFIG_NOSYSTEM="1", GIT_ATTR_NOSYSTEM="1",
-                      GIT_TEMPLATE_DIR="", GIT_ALLOW_PROTOCOL="file")
-    sys.dont_write_bytecode = True
-    from newgit import PrototypeError
-
+    git = shutil.which("git")
+    if not git:
+        return fail("missing_git", "Git is required to run the local self-test.")
     try:
-        with tempfile.TemporaryDirectory(prefix="easy-github-example-") as directory:
-            # Git reads per-user ignore and attributes files even when the
-            # global config file is disabled. Give it a clean home as well.
-            os.environ.update(HOME=directory, XDG_CONFIG_HOME=directory)
-            result = example(Path(directory))
-    except (OSError, ValueError, PrototypeError) as error:
+        with tempfile.TemporaryDirectory(prefix="easy-github-check-") as directory:
+            check_git(Path(directory).resolve(strict=True), os.path.abspath(git))
+    except (OSError, ValueError, subprocess.SubprocessError) as error:
         return fail("example_failed", str(error))
-    print(json.dumps(result))
+    print(json.dumps({"status": "passed", "mode": "local_git"}))
     return 0
 
 

@@ -1,4 +1,4 @@
 interface:
   display_name: "Easy GitHub"
-  short_description: "Preview edits, save versions and restore an earlier draft"
-  default_prompt: "Use $easy-github to show me how to save and restore a version in a temporary folder. Leave my own files alone."
+  short_description: "Use Git and check GitHub pull requests in plain language"
+  default_prompt: "Use $easy-github to check Git status in this project and explain what has not been committed. Leave everything unchanged."

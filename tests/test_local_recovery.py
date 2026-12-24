@@ -52,6 +52,46 @@ class LocalRecoveryTests(unittest.TestCase):
         self.assertEqual((Path(restore()["workspace"]) / "title").read_text(), "original")
         self.assertEqual(draft.read_text(), "later")
 
+    def test_before_edit_requires_a_durable_and_verified_version(self):
+        work = self.begin()
+        info = find_folder(self.source)
+        draft = Path(work["workspace"]) / "title"
+        draft.write_text("unsaved")
+        fingerprint = scan(draft.parent)["fingerprint"]
+
+        def protect():
+            return self.manager.before_edit(info, work["id"], work["attempt"], True, fingerprint)
+
+        with patch.object(self.manager, "_save", side_effect=OSError("disk full")):
+            with self.assertRaisesRegex(OSError, "disk full"):
+                protect()
+        history = self.manager.history(info, work["id"])
+        self.assertIsNone(history.get("before_edit"))
+        self.assertEqual(history["draft_matches"], [])
+
+        version = protect()["version"]
+        self.manager._git("update-ref", "refs/prototype/local/" + version["id"], work["original"]["sha"])
+        with self.assertRaises(PrototypeError) as failure:
+            protect()
+        self.assertEqual(failure.exception.code, "invalid_version")
+        self.assertEqual(draft.read_text(), "unsaved")
+
+    def test_missing_blob_cannot_protect_an_intact_draft(self):
+        work = self.begin()
+        info = find_folder(self.source)
+        draft = Path(work["workspace"]) / "title"
+        draft.write_text("only intact copy")
+        saved = self.manager.save_or_restore(info, work["id"], work["attempt"], True, label="saved")
+        version = saved["version"]
+        oid = self.manager._git("rev-parse", version["sha"] + ":title")
+        blob = self.manager.repo / "objects" / oid[:2] / oid[2:]
+        blob.rename(self.source.parent / "missing-blob")
+        self.assertEqual(self.manager._verified_commit(version), version["sha"])
+        with self.assertRaises(PrototypeError):
+            self.manager.before_edit(info, work["id"], work["attempt"], True, version["fingerprint"])
+        self.assertIsNone(self.manager.history(info, work["id"])["before_edit"])
+        self.assertEqual(draft.read_text(), "only intact copy")
+
     def test_local_preview_does_not_recover_or_modify_pending_team_operation(self):
         work = self.begin()
         file = self.manager.state / "state.json"
@@ -60,6 +100,9 @@ class LocalRecoveryTests(unittest.TestCase):
         file.write_text(json.dumps(data))
         info = find_folder(self.source)
         self.manager.history(info, work["id"], preview=True)
+        with self.assertRaises(PrototypeError) as failure:
+            self.manager.before_edit(info, work["id"], 1, True, work["original"]["fingerprint"])
+        self.assertEqual(failure.exception.code, "acceptance_conflict")
         with self.assertRaises(PrototypeError) as failure:
             self.manager.save_or_restore(info, work["id"], 1, True, label="sample")
         self.assertEqual(failure.exception.code, "acceptance_conflict")
