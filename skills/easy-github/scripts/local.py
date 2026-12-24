@@ -186,12 +186,10 @@ class LocalVersions(Prototype):
         work["active_version"] = version["id"]
         return result
 
-    def begin(self, info, fingerprint, title, tool, *, sample=None):
+    def begin(self, info, fingerprint, title, tool):
         self._require(not info.get("work_id"), "wrong_source", "Start from the original folder.")
         work = self._new_work("local", tool, title)
         work["versions"] = []
-        if sample:
-            work["sample"] = sample
         with tempfile.TemporaryDirectory(prefix="easy-start-", dir=self.state.parent) as staging:
             folder = Path(staging)
             report = scan(Path(info["source"]), folder)
@@ -312,72 +310,7 @@ class LocalVersions(Prototype):
             return result
 
 
-def bakery(language, tool, library=None):
-    """Create an editable sample once. Reopening must not reset the user's work."""
-    library = library.expanduser() if library is not None else Path.home().resolve() / "Easy GitHub"
-    if not library.is_absolute() or not library.name or ".." in library.parts or library.is_symlink():
-        raise PrototypeError("sample_conflict", "Choose a full path to a separate practice folder.")
-    library = library.resolve()
-    if any(os.path.lexists(p / ".git") for p in (library, *library.parents)):
-        raise PrototypeError("library_in_repository", "The practice folder is inside a Git project. "
-                             "Use --library with an absolute location outside any project.")
-    scripts = Path(__file__).resolve().parent
-    skill = scripts.parent if scripts.name == "scripts" else scripts
-    if library.is_relative_to(skill) or any(
-            p.name.casefold().endswith(".handoff") or p.name.casefold() == ".git"
-            for p in (library, *library.parents)):
-        raise PrototypeError("sample_conflict", "Keep the bakery outside the Skill and project history.")
-    source = library / "Bakery"
-    history = library / "Bakery.handoff"
-    conflict = "Keep the existing folder at " + str(source) + ". Choose another project or move it first."
-    if source.is_symlink() or history.is_symlink():
-        raise PrototypeError("sample_conflict", conflict)
-    manager = LocalVersions(history)
-    if os.path.lexists(source) or os.path.lexists(history):
-        if not source.is_dir() or not history.is_dir():
-            raise PrototypeError("sample_conflict", conflict)
-        info = find_folder(source, history)
-        matches = [item for item in info["tasks"] if item.get("sample") == "bakery"]
-        if len(matches) != 1:
-            raise PrototypeError("sample_conflict", conflict)
-        work_id, status = matches[0]["id"], "resumed"
-    else:
-        templates = Path(__file__).resolve().parent / "bakery"
-        page = templates / ("zh-CN/index.html" if language == "zh-CN" else "index.html")
-        if page.resolve() != page:
-            raise PrototypeError("invalid_sample", "The bakery template must be a regular file.")
-        content = page.read_bytes()
-        title = "小麦面包房" if language == "zh-CN" else "Wheat Bakery"
-        library.mkdir(exist_ok=True, mode=0o700)
-        source.mkdir(mode=0o700)
-        index = source / "index.html"
-        try:
-            info = find_folder(source, history)
-            with index.open("xb") as output:
-                output.write(content)
-            selection = scan(source)
-            if selection["files"] != ["index.html"] or index.read_bytes() != content:
-                raise PrototypeError("sample_conflict", conflict)
-            work = manager.begin(info, selection["fingerprint"], title, tool, sample="bakery")
-        except Exception:
-            # Do not touch any existing project, or remove a completed history.
-            if not os.path.lexists(history) and not source.is_symlink():
-                if index.is_file() and not index.is_symlink() and index.read_bytes() == content:
-                    index.unlink()
-                if not any(source.iterdir()):
-                    source.rmdir()
-            raise
-        info = find_folder(source, history)
-        work_id, status = work["id"], "created"
-    result = manager.history(info, work_id, preview=True, language=language)
-    return {**result, "status": status, "source": str(source), "state": str(history)}
-
-
 def run(args):
-    if args.command == "bakery":
-        if args.source or args.state:
-            raise PrototypeError("invalid_sample", "The bakery has its own folder. Omit --source and --state.")
-        return bakery(args.lang, args.tool, args.library)
     info = find_folder(args.source or Path("."), args.state)
     store = LocalVersions(Path(info["state"]))
     if args.command == "inspect":
@@ -408,13 +341,9 @@ def main():
     begin.add_argument("--fingerprint", required=True)
     begin.add_argument("--title", required=True)
     begin.add_argument("--tool", required=True)
-    for name in ("bakery", "history", "preview", "edited", "save", "restore", "export"):
+    for name in ("history", "preview", "edited", "save", "restore", "export"):
         command = commands.add_parser(name)
-        if name == "bakery":
-            command.add_argument("--tool", default="local")
-            command.add_argument("--library", type=Path, help="Practice folder outside any Git project")
-        else:
-            command.add_argument("--work", required=True)
+        command.add_argument("--work", required=True)
         if name != "history":
             command.add_argument("--lang", choices=["en", "zh-CN"], default="en")
         if name in ("preview", "restore", "export"):

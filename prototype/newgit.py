@@ -111,8 +111,6 @@ def describe_location(root, state, workspace=False, **details):
             task = {field: item[field] for field in ("id", "title", "workspace", "attempt", "latest_delivery")}
             if "versions" in item:
                 task["saved_versions"] = len(item["versions"]) - 1
-            if item.get("sample") == "bakery":
-                task["sample"] = "bakery"
             if item["latest_delivery"]:
                 delivery = data["deliveries"][item["latest_delivery"]]
                 task["delivered_attempt"] = delivery["attempt"]

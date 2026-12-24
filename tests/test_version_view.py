@@ -29,11 +29,11 @@ class VersionViewTests(unittest.TestCase):
 
     def test_all_versions_remain_visible_after_removing_temporary_exports(self):
         versions = [self.version(k) for k in ("original", "saved", "backup", "draft")]
-        titles = ["小麦面包房", "欢迎光临", "今日面包已出炉", "欢迎光临"]
+        titles = ["项目主页", "项目介绍", "最近更新", "项目介绍"]
         for item, title in zip(versions, titles):
             (item["path"] / "abc.txt").write_text("notes", encoding="utf-8")
             (item["path"] / "index.html").write_text(f"<h1>{title}</h1>", encoding="utf-8")
-        output = render_preview(self.directory, "面包店", versions, "saved", "zh-CN")
+        output = render_preview(self.directory, "项目主页", versions, "saved", "zh-CN")
         for item in versions:
             shutil.rmtree(item["path"])
         markup, data = self.read(output)
@@ -51,7 +51,7 @@ class VersionViewTests(unittest.TestCase):
         for language in ("en", "zh-CN"):
             with self.subTest(language=language):
                 start = datetime.now(timezone.utc).replace(microsecond=0)
-                output = render_preview(self.directory, "Bakery", versions, "draft", language)
+                output = render_preview(self.directory, "Project", versions, "draft", language)
                 end = datetime.now(timezone.utc)
                 markup, data = self.read(output)
                 generated = datetime.fromisoformat(data["generated_at"])

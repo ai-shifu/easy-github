@@ -20,13 +20,13 @@ class BoundedPreviewTests(unittest.TestCase):
         self.addCleanup(tmp.cleanup)
         self.root = Path(tmp.name).resolve()
         self.enterContext(patch.dict(os.environ, HOME=str(self.root), GIT_CONFIG_GLOBAL=os.devnull))
-        self.source = self.root / "面包房"
+        self.source = self.root / "我的项目"
         self.source.mkdir()
 
     def start(self):
         info = find_folder(self.source)
         self.store = LocalVersions(Path(info["state"]))
-        self.task = self.store.begin(info, scan(self.source)["fingerprint"], "Bakery", "fixture")
+        self.task = self.store.begin(info, scan(self.source)["fingerprint"], "Project", "fixture")
         self.info = find_folder(self.source)
         self.draft = Path(self.task["workspace"])
 
@@ -41,7 +41,7 @@ class BoundedPreviewTests(unittest.TestCase):
         original = b'<h1>Original</h1><script>untrustedScript()</script>\r\n'
         binary = b"binary-marker\x00\xff" + bytes(2 * 1024 * 1024)
         oversized = b"oversized-marker".ljust(256 * 1024 + 1, b"x")
-        contents = {"index.html": original, "recipe.txt": b"Original", "photo.bin": binary,
+        contents = {"index.html": original, "summary.txt": b"Original", "photo.bin": binary,
                     "notes.txt": oversized}
         for name, data in contents.items():
             (self.source / name).write_bytes(data)
@@ -51,10 +51,10 @@ class BoundedPreviewTests(unittest.TestCase):
 
         # Let the old implementation run so we can also verify the returned content.
         with patch.object(self.store, "_extract", wraps=self.store._extract) as extract:
-            for heading in ("Welcome", "Fresh bread", "Open today"):
+            for heading in ("Welcome", "Overview", "Updates"):
                 (self.draft / "index.html").write_text(f"<h1>{heading}</h1>")
-                (self.draft / "recipe.txt").write_text(heading)
-                if heading != "Open today":
+                (self.draft / "summary.txt").write_text(heading)
+                if heading != "Updates":
                     saved = self.store.save_or_restore(self.info, self.task["id"], self.task["attempt"],
                                                        handoff=True, label=heading)
                     _, view = self.read_preview(saved)
@@ -66,12 +66,12 @@ class BoundedPreviewTests(unittest.TestCase):
             for marker in ("binary-marker", "oversized-marker", "private-fixture", "untrustedScript",
                            str(self.root)):
                 self.assertNotIn(marker, markup)
-            for version, heading in zip(view["versions"], ("Original", "Welcome", "Fresh bread", "Open today"),
+            for version, heading in zip(view["versions"], ("Original", "Welcome", "Overview", "Updates"),
                                         strict=True):
                 files = {item["name"]: item for item in version["files"]}
                 self.assertEqual(set(files), set(contents))
                 self.assertIn(f"<h1>{heading}</h1>", files["index.html"]["html"])
-                self.assertEqual(files["recipe.txt"]["text"], heading)
+                self.assertEqual(files["summary.txt"]["text"], heading)
                 for name in ("photo.bin", "notes.txt"):
                     self.assertEqual(files[name], {"name": name})
 

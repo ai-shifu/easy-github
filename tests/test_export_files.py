@@ -20,7 +20,7 @@ class ExportTests(unittest.TestCase):
         self.addCleanup(tmp.cleanup)
         self.root = Path(tmp.name).resolve()
         self.enterContext(patch.dict(os.environ, HOME=str(self.root), GIT_CONFIG_GLOBAL=os.devnull))
-        self.source = self.root / "面包房"
+        self.source = self.root / "我的项目"
         self.source.mkdir()
         (self.source / "index.html").write_bytes(b"original\r\n")
         (self.source / "images").mkdir()

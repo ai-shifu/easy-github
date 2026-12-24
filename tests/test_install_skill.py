@@ -222,7 +222,8 @@ print(json.dumps({"id": request["id"], "result": {"data": [{"cwd": cwd, "skills"
             self.assertEqual(Path(result["path"]), self.codex)
             self.assertEqual(result["host_discovery"], "unverified")
             self.assertIn("new session", result["next_step"])
-            self.assertTrue(result["prompt"].startswith("$easy-github "))
+            self.assertTrue(result["prompt"].startswith("$easy-github Check my open project."))
+            self.assertFalse((self.home / "Easy GitHub").exists())
             self.assertEqual(result["example"], {"status": "passed", "mode": "local_example",
                                                 "original": "Hello", "delivered": "Welcome", "draft": "Draft"})
 
@@ -238,9 +239,9 @@ print(json.dumps({"id": request["id"], "result": {"data": [{"cwd": cwd, "skills"
         self.assertEqual(result["host_discovery"], "codex_cli_verified")
         self.assertEqual(Path(result["path"]), self.shared)
         self.assertFalse(self.codex.exists())
-        claude = self.invoke("--target", "claude")
+        claude = self.invoke("--target", "claude", "--lang", "zh-CN")
         self.assertEqual(claude["status"], "installed")
-        self.assertTrue(claude["prompt"].startswith("/easy-github "))
+        self.assertTrue(claude["prompt"].startswith("/easy-github 检查当前项目"))
         install(destination=self.codex)
         self.assertIn("both", self.invoke(success=False)["error"])
         self.assertTrue(self.shared.is_symlink())

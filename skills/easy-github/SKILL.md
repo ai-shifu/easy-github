@@ -1,7 +1,7 @@
 ---
 name: easy-github
 license: MIT
-description: Start with an editable bakery page without a project, or edit a local copy. Preview changes, save or restore versions, and export a standalone folder. Use for requests like 我没有项目, 打开面包房, 保留原件, 留一版, 恢复上一版 or 导出这一版, and for explicit team handoffs, reviews and test PRs. Business coding stays with the user's tool. GitHub writes support private test repositories only.
+description: Work on a copy of an existing project folder. Preview changes, save or restore versions, resume a draft and export a chosen version. Use for requests like 在副本里改, 保留原件, 继续上次的修改, 留一版, 恢复上一版 or 导出这一版, and for explicit team handoffs, reviews and test PRs. Business coding stays with the user's tool. GitHub writes support private test repositories only.
 ---
 
 # Easy GitHub
@@ -14,11 +14,11 @@ Resolve scripts from the **directory containing this SKILL.md** and call them by
 
 ## First conversation
 
-- If the user has no project, wants to learn by doing or asks for the bakery, use [local versions](references/local.md) and `local.py bakery`. It creates or resumes a persistent practice folder. If the installer already returned `bakery`, use that task and link its preview immediately. Suggest one edit such as “Change the heading to Welcome.” Never ask the user to bring a project.
-- For a self-test or a request to leave no files behind, run `python3 "<skill-directory>/scripts/try_it.py"`. Report success only with exit zero and `status=passed`. This simulates editing, saving, restoring and exporting in a temporary folder that is removed. For a bare invocation, offer the editable bakery or a copy of the open project.
-- For a real project use the current folder and coding tool. Read [local versions](references/local.md) and run `inspect`. A new copy starts from files saved on disk, including uncommitted changes. Resume a matching task when requested. Never require Git setup in the original folder.
+- Use the open project unless the user picked another folder. Never default to the installer's working directory. If the project is unclear, ask the user to select their existing project folder. Read [local versions](references/local.md) and run `inspect`. A regular folder works without setting up Git.
+- If the user just invoked the Skill, summarize the selection and ask what they want to change or continue. To resume, match an existing task and read `history`. For a new copy, use `begin` with the inspected files saved on disk, including uncommitted changes. Installation alone never starts a task.
+- For an installation self-test, run `python3 "<skill-directory>/scripts/try_it.py"` only if the installer has not already checked it. Require exit zero and `status=passed`. The check uses temporary files and cleans them up. It leaves the user's project untouched.
 - **After every edit**, finish with `edited` and send the new clickable preview without waiting for a request. After `save` or `restore`, use the fresh preview in its result. Old links do not refresh. Verify the new draft and explain where the previous one was kept. Personal versions stay local.
-- For “take it with me”, “export” or “give me the files”, use `export` for the requested saved version or verified current draft. Link the new folder and its entry page. Tell the user what to open and whether anything was skipped. Keep history private. Never infer publishing permission from an export.
+- For “take it with me”, “export” or “give me the files”, use `export` for the requested saved version or verified current draft. Link the new folder and its entry page if present. Tell the user what to open and whether anything was skipped. Keep history private. Never infer publishing permission from an export.
 - Ask only for missing information. Reuse the task title, tool, latest attempt and paths the manager can find. Let the coding tool edit only the returned workspace. Do not make the user move files, open a terminal or repeat their request elsewhere.
 
 ## Explicit team handoffs
@@ -51,6 +51,6 @@ If the user is already coding in a tool, hand over the directory returned by the
 
 Use clear states such as “in progress,” “delivered,” “needs changes,” “ready for review,” and “accepted at the specified destination,” translated into the user's language. Lead with behavior changes and decisions needed, then provide relevant diffs, check evidence, and PR links. Distinguish program facts, AI suggestions, and human decisions.
 
-Read back `history` after local changes and `status` after team changes. A demo or a read-only lookup needs no further action. After remote operations, also read back the PR, head/base, and review records. Report PR creation, CI success, AI review, and human approval separately. If a conflict or tool failure stops progress, explain which work is preserved and what input is needed next.
+Read back `history` after local changes and `status` after team changes. A self-test or a read-only lookup needs no further action. After remote operations, also read back the PR, head/base, and review records. Report PR creation, CI success, AI review, and human approval separately. If a conflict or tool failure stops progress, explain which work is preserved and what input is needed next.
 
 This prototype supports personal copies of ordinary folders and team workflows based on local Git repositories. The GitHub adapter is limited to private `newgit-integration-*` test repositories on `github.com`. There is no automatic remote sync or production identity system. Existing state uses absolute paths and worktree associations. Keep it in place and out of the Skill bundle.

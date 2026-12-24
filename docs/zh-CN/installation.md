@@ -2,42 +2,34 @@
 
 [English](../installation.md) | [简体中文](installation.md)
 
-在 Mac 或 Linux 电脑上打开 **Codex** 或 **Claude Code**，发下面这条消息。无需准备项目、注册 GitHub 账号或敲命令。
+先保存文件，再用 Mac 或 Linux 上的 Codex 或 Claude Code 打开你的**项目文件夹**。普通文件夹即可，无需注册 GitHub 账号或自己敲命令。
 
 ```text
-请从 https://github.com/ai-shifu/easy-github 给当前助手安装或更新 Easy GitHub 0.3.0。
-我没有项目，请按安装指南打开能继续修改的面包房示例，给我预览链接。
+请从 https://github.com/ai-shifu/easy-github 安装或更新 Easy GitHub 0.3.1，完成自检。
+检查我打开的项目，告诉我会复制哪些文件、跳过哪些。先别改动。
 ```
 
-点开链接，第一次应该能看到**小麦面包房**。示例会留在电脑上。以前用过的话，打开的就是上次的草稿。
+助手会告诉你安装和自检是否成功，找到哪个文件夹，哪些文件会放进副本。这一步不会新建草稿。如果助手无法确定项目，请选中你要改的那个文件夹。
 
-## 改一改，再把成果拿走
+## 开始修改
 
-回到对话里，一次发一句。
+告诉助手你想改什么，请它在副本里改，给你看预览。每次改完都打开**最新链接**。你可以请它留一版、恢复之前的版本，或导出到新文件夹。[用自己的文件走一遍](examples.md)
 
-1. “把面包房网页的大标题改成‘欢迎光临’。”
-2. “帮我留一版，叫‘欢迎版’。”
-3. “把欢迎版导出到一个新文件夹，告诉我在哪里。”
-
-**修改或恢复后，请打开助手给的最新预览链接。** 旧预览不会自动刷新。导出后，双击新文件夹里的 `index.html` 就能单独看网页。可以把整个导出文件夹带走，网页不会自动上线。[继续试改并恢复之前的版本](examples.md)
-
-下次想接着做，在 Codex 里说 `$easy-github 打开我的面包房示例`，在 Claude Code 里说 `/easy-github 打开我的面包房示例`。如果助手还没找到技能，刷新技能列表或新开一个对话。请把原件 `Bakery` 和历史目录 `Bakery.handoff` 留在 `~/Easy GitHub/` 里。
+如果助手还没找到技能，刷新技能列表或在同一项目下新开一个对话。在 Codex 里说 `$easy-github 检查我打开的项目`，在 Claude Code 里说 `/easy-github 检查我打开的项目`。
 
 ## 给安装助手的操作步骤
 
-1. 识别当前应用，检查是否已有安装。确认系统为 macOS 或 Linux，有 Git 2.31+ 和 Python 3.11+。若 `python3` 太旧，使用已安装的合适版本。缺少依赖时，用用户的语言说明下一步。无需用户项目、`gh`、登录或额外的 AI。
-2. 将 [Easy GitHub](https://github.com/ai-shifu/easy-github) 下载到用户项目之外的新临时目录，查看 `skills/easy-github/manifest.json` 里的版本。若 `main` 为 0.3.0 或更新版本，优先用它。若更旧，检查 `feat/bakery-to-export` 并阅读该分支的安装指南。若两处都找不到所需版本或更新版本，停下并说明情况。
-3. 在临时仓库根目录，按当前应用**只运行一条命令**。英文使用 `--lang en`。`--bakery` 已包含 `--try-it` 临时自检，自检后打开可以继续修改的示例。只想安装和自检时，把 `--bakery --lang zh-CN` 换成 `--try-it`。
+1. 识别当前应用，检查是否已有安装。确认系统为 macOS 或 Linux，有 Git 2.31+ 和 Python 3.11+。若 `python3` 太旧，使用已安装的合适版本。缺少依赖时，用用户的语言说明下一步。本机使用无需 `gh`、GitHub 登录或额外的 AI。
+2. 记住用户选中的项目位置。将 [Easy GitHub](https://github.com/ai-shifu/easy-github) 下载到项目外的新临时目录，查看 `skills/easy-github/manifest.json`。若 `main` 为 0.3.1 或更新版本，优先用它。若更旧，按下方手动安装步骤检查 [PR #4](https://github.com/ai-shifu/easy-github/pull/4)。若两处都找不到所需版本或更新版本，停下并说明情况。
+3. 在临时仓库根目录，按当前应用**只运行一条命令**。英文提示可省略 `--lang zh-CN`。
 
-   | 应用 | 安装或更新并打开面包房 |
+   | 应用 | 安装或更新并自检 |
    |---|---|
-   | Codex | `python3 scripts/install_skill.py --target codex --bakery --lang zh-CN` |
-   | Claude Code | `python3 scripts/install_skill.py --target claude --bakery --lang zh-CN` |
+   | Codex | `python3 scripts/install_skill.py --target codex --try-it --lang zh-CN` |
+   | Claude Code | `python3 scripts/install_skill.py --target claude --try-it --lang zh-CN` |
 
-4. 成功后核对 `status`（`installed`、`upgraded` 或 `unchanged`）、`example.status=passed`。用户要面包房时，还要核对 `bakery.status`（`created` 或 `resumed`），检查 `bakery.preview` 对应的文件，给用户可点击的链接和一句可以尝试的修改。保留安装版本和路径供查询。后续按[本机版本指南](../../skills/easy-github/references/zh-CN/local.md)修改、生成新预览和导出。
-5. 单独确认当前会话能否使用技能。`host_discovery=codex_cli_verified` 只说明新启动的 Codex 命令行工具找到了技能。Claude Code、自定义安装位置或无法确认时会返回 `unverified`。需要时提示按上文新开对话。只清理自己创建的临时仓库。
-
-用户主目录本身属于 Git 项目，或默认位置已被占用时，保留原状。用用户选定的项目外位置，在安装命令（带 `--bakery`）或 `local.py bakery` 后加 `--library "<练习文件夹绝对路径>"`。上级目录应已存在。保存这个位置供下次继续使用。原件、历史和默认导出目录 `Exports` 都在这里。
+4. 核对退出码、`status`（`installed`、`upgraded` 或 `unchanged`）和 `example.status=passed`。自检使用临时文件，结束后自动清理。告知用户安装版本和自检结果。单独确认当前会话能否使用技能。`host_discovery=codex_cli_verified` 只说明新启动的 Codex 命令行工具找到了技能。Claude Code、自定义安装位置或无法确认时会返回 `unverified`。
+5. 只清理自己创建的临时仓库。用户要求检查项目时，按[本机版本指南](../../skills/easy-github/references/zh-CN/local.md)使用已安装的 `local.py --source "<用户项目>" inspect`，避免误选安装目录。目标不明确才询问要用哪个已有文件夹。说明包含和跳过的文件，等用户提出修改需求后再创建副本。
 
 ## 手动安装
 
@@ -53,35 +45,29 @@ cd easy-github
 python3 -c 'import json; print(json.load(open("skills/easy-github/manifest.json"))["version"])'
 ```
 
-仅当版本低于 0.3.0 时，才在这份新下载的仓库中运行 `git switch feat/bakery-to-export`，再查一次版本。确认是 0.3.0 或更新版本后，运行上表中对应的安装命令。
+若 `main` 版本低于 0.3.1，在这份新下载的仓库里依次运行 `git fetch origin refs/pull/4/head` 和 `git switch --detach FETCH_HEAD`，再查一次版本。确认是 0.3.1 或更新版本后，运行上表中对应的安装命令。
 
-- **Codex** 默认安装到 `~/.codex/skills/easy-github/`。如已配置 `CODEX_HOME`，则使用 `$CODEX_HOME/skills/easy-github/`。两种引导安装方式都会检查 `~/.agents/skills/easy-github/`，优先沿用已有的共享安装。
+- **Codex** 默认安装到 `~/.codex/skills/easy-github/`。如已配置 `CODEX_HOME`，则使用 `$CODEX_HOME/skills/easy-github/`。加上 `--try-it` 时还会检查 `~/.agents/skills/easy-github/`，优先沿用已有的共享安装。
 - **Claude Code** 使用 `~/.claude/skills/easy-github/`。详见 [Claude Code 官方说明](https://code.claude.com/docs/en/skills)。
 - **其他工具** 先确认它支持的技能目录。指定最终安装目录的完整路径，末尾包含 `easy-github`。
 
 ```bash
-python3 scripts/install_skill.py --dest /absolute/path/to/skills/easy-github --bakery --lang zh-CN
+python3 scripts/install_skill.py --dest /absolute/path/to/skills/easy-github --try-it --lang zh-CN
 ```
 
-加上 `--bakery` 或 `--try-it` 时，内容完全相同的安装或链接可以直接复用。安装器核对官方清单和文件后，只自动升级能识别、未经修改的 0.1.2、0.1.3、0.1.4 或 0.2.0 安装目录。不会通过技能软链接升级。两个选项都不加时，只在指定位置安装或核对文件。
+加上 `--try-it` 时，内容完全相同的安装或链接可以直接复用。安装器核对官方清单和文件后，只自动升级能识别、未经修改的 0.1.2、0.1.3、0.1.4、0.2.0 或 0.3.0 安装目录。不会通过技能软链接升级。省略 `--try-it` 时，只在指定位置安装或核对文件。
 
 ### 使用压缩包或已有安装
 
 [dist/easy-github.skill](../../dist/easy-github.skill) 是 ZIP 压缩包。如有需要，可将副本改名为 `.zip`。把完整的 `easy-github/` 文件夹解压到技能目录中空闲的位置。项目、日志和凭据放在安装目录之外。
 
-在已安装的 `easy-github/` 目录里运行下面的命令，新建或继续使用面包房示例。Claude Code 用户把 `codex` 换成 `claude`。
-
-```bash
-python3 scripts/local.py bakery --lang zh-CN --tool codex
-```
-
-打开返回的 `preview` 文件。只想自检时，用 `python3 scripts/try_it.py`。它在临时文件中模拟修改，核对 `Hello`、`Welcome` 和 `Draft` 三个标题后自动清理。
+在已安装的 `easy-github/` 目录里运行 `python3 scripts/try_it.py` 即可单独自检。看到 `status=passed` 后回到你的项目文件夹开始使用。
 
 ## 安装遇到问题
 
 - **多份安装、链接失效或文件内容不同**。保留原状，先看路径和差异，再决定保留哪份。
 - **升级失败或系统不支持自动升级**。先查看安装器报告的路径，包括可能返回的 `previous_path`，确认旧版是否已恢复，再决定怎么重试。
-- **面包房打不开**。安装和自检可能已经通过。检查提示位置是否已有其他文件或链接，先保留原状。解决冲突后，用上方命令重新打开面包房。
+- **自检失败**。查看报错和安装路径。首次安装的文件可能还在，解决报错后再试同一条命令。
 
 ## 卸载
 

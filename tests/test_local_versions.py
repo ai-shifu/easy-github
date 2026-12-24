@@ -18,7 +18,7 @@ class LocalVersionsTests(unittest.TestCase):
         temp = tempfile.TemporaryDirectory(prefix="easy-local-")
         self.addCleanup(temp.cleanup)
         self.root = Path(temp.name).resolve()
-        self.source = self.root / "小麦 面包房"
+        self.source = self.root / "我的 项目"
         self.source.mkdir()
         self.state = self.root / (self.source.name + ".handoff")
         self.env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
@@ -48,7 +48,7 @@ class LocalVersionsTests(unittest.TestCase):
     def test_preview_save_restore_and_recover_the_previous_draft(self):
         page = "index.html"
         image = "图片\r样本.bin"
-        original = "<h1>小麦面包房</h1>\r\n".encode()
+        original = "<h1>项目主页</h1>\r\n".encode()
         binary = b"\xff\x00\x13\r\n"
         (self.source / page).write_bytes(original)
         (self.source / ".gitattributes").write_text("*.html text eol=lf\n")
@@ -68,23 +68,23 @@ class LocalVersionsTests(unittest.TestCase):
         self.assertFalse((draft / ".env").exists())
 
         task = ["--work", work["id"]]
-        saved_page = "<h1>欢迎光临</h1>"
+        saved_page = "<h1>项目介绍</h1>"
         (draft / page).write_text(saved_page, encoding="utf-8")
-        saved = self.local("save", *task, "--attempt", "1", "--handoff", "--label", "欢迎版",
+        saved = self.local("save", *task, "--attempt", "1", "--handoff", "--label", "介绍版",
                            source=draft)["version"]
-        current_page = "<h1>今日面包已出炉</h1>"
+        current_page = "<h1>最近更新</h1>"
         (draft / page).write_text(current_page, encoding="utf-8")
         (draft / image).unlink()
         (draft / "new.txt").write_text("new")
         (draft / ".env").write_text("draft only")
         history = self.local("history", *task)
         self.assertEqual([v["kind"] for v in history["versions"]], ["original", "saved", "draft"])
-        self.assertEqual(history["versions"][1]["label"], "欢迎版")
+        self.assertEqual(history["versions"][1]["label"], "介绍版")
         self.assertEqual(history["draft_matches"], [])
         preview = self.local("preview", *task, "--lang", "zh-CN", "--version", saved["id"])
         markup = Path(preview["preview"]).read_text(encoding="utf-8")
         self.assertIn('<html lang="zh-CN">', markup)
-        for title in ("小麦面包房", "欢迎光临", "今日面包已出炉"):
+        for title in ("项目主页", "项目介绍", "最近更新"):
             self.assertIn(title, markup)
         self.assertNotIn("draft only", markup)
 

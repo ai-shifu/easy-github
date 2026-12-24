@@ -2,87 +2,49 @@
 
 [English](examples.md) | [简体中文](zh-CN/examples.md)
 
-## Make a bakery page and take it with you
+## Work on your own project
 
-With Codex or Claude Code on your Mac or Linux computer, you can make a web page that opens offline. You can start without any project files or a GitHub account.
+Save your files and open their folder in Codex or Claude Code. An ordinary folder is enough. If you just followed the [installation guide](installation.md) and checked the file list, skip to step 2. In Claude Code use `/easy-github` in place of `$easy-github`.
 
-### 1. Open the bakery
-
-Send the [installation message on the home page](../README.md) to your assistant. If you already see a bakery preview, go straight to step 2. If you have Easy GitHub installed and want to open the bakery, send this message. In Claude Code, use `/easy-github` in place of `$easy-github`.
+### 1. Check the folder
 
 ```text
-$easy-github I don't have a project. Help me make a bakery website.
+$easy-github Check my open project. What will go into a copy? What will you leave out?
 ```
 
-Open the preview link. The first time, look for **Wheat Bakery**, a loaf of bread, a menu and the hours **09:00 – 18:00**. If you've tried the bakery before, the assistant reopens your work.
+Check the folder name and look for the files you need. If a recent change is missing, save the file and ask the assistant to check again. This step creates no copy. Common credential files, caches, logs and ignored files are skipped. Other private material can still be included.
 
-### 2. Try two headings
+### 2. Try a change in a copy
 
-Send these messages one at a time. Wait for your assistant to finish each step.
+Describe the change you want. For example, if you're editing a document, you can say “In a copy, shorten the opening paragraph by half. Keep the facts and show me the result.” Name the file if there are several possibilities.
+
+Open the new preview and compare **Original** and **Draft**. Text and static HTML can be previewed. Scripts and external resources stay disabled. Some files appear by name only. Ask your coding tool to test an application in the copy.
+
+### 3. Keep a version and try another idea
+
+Send one message at a time.
+
+1. “Save this version as ‘Short’.”
+2. “Try a more conversational opening. Keep it as a draft.”
+3. “Restore ‘Short’.”
+
+Use the **newest preview link** each time. Old previews stay as they were. The restored draft now matches “Short”. Select **Before restore** to see the other draft. You can restore that backup later.
+
+### 4. Take the files with you
 
 ```text
-Change the large heading on the page to “Welcome”. Keep the hours and browser tab title as they are.
+Export the version called “Short” to a new folder. Show me where it is and tell me what to open.
 ```
 
-```text
-Save this version as “Welcome”.
-```
+You can export a saved version directly, even while editing another draft. By default the assistant creates a folder under `~/Easy GitHub/Exports` named after your project, adding a number if needed. Check the contents before sharing. Some projects need their usual software or services to run. Exporting does not publish anything.
 
-```text
-Try “Fresh bread is ready” as the heading. Keep this one as a draft.
-```
+### 5. Continue in a new chat
 
-**Open the newest link in the chat.** Your assistant gives you a new preview after each edit, save and restore. Earlier previews stay as they were when generated. Click the entries to compare the headings. The opening hours should stay the same.
-
-| Preview entry | Heading |
-|---|---|
-| 1 · Original | Wheat Bakery |
-| 2 · Saved | Welcome |
-| 3 · Draft | Fresh bread is ready |
-
-### 3. Pick your favorite
-
-You can stay in the same chat. If you start a new one, ask the assistant to pick up where you left off.
-
-```text
-$easy-github Reopen my “Wheat Bakery” example and show me the versions.
-```
-
-To keep editing the Welcome version, send this message in the chat.
-
-```text
-Restore “Welcome” and keep my current draft.
-```
-
-In the new preview, the draft should now say **Welcome**. Select **Before restore** to see **Fresh bread is ready**. You can restore that backup later.
-
-### 4. Take the page with you
-
-```text
-Export the current draft to a new folder. Show me where it is and which file to open.
-```
-
-Open the folder your assistant links to and **double-click `index.html`**. You should see the bakery with the heading “Welcome”. This page works offline, even on a computer without Easy GitHub. You can move the exported folder or give it to someone else. Exporting leaves your live website alone.
-
-You can also skip restoring and ask to **export the saved Welcome version** directly. The current draft stays as it is.
-
-- The default export goes to `~/Easy GitHub/Exports/Bakery`. The next export goes to `Bakery 2`, and so on.
-- To keep editing later, leave `~/Easy GitHub/Bakery` and `~/Easy GitHub/Bakery.handoff` in place. Keep your history and preview links private.
-
-## Try your own files
-
-Save your files in your editor and open the project folder in your assistant. An ordinary folder works. For example, suppose you just changed your website's opening time from 8 AM to 9 AM.
-
-```text
-$easy-github Check which files you'll copy and skip. Make sure my page says 9 AM.
-In a copy, change the main heading to “Welcome”. Leave my originals alone and keep everything local.
-```
-
-Your coding tool edits the copy. If the assistant sees 8 AM, check the folder and save your latest changes before trying again. Follow the same steps to save, restore and export. The preview shows static HTML and text. Scripts and external resources stay disabled. Some files appear by name only. Other projects may need their own software to run after export.
+Keep the original and the separate `.handoff` history folder in place. Open the original project again and say `$easy-github Continue my last edit and show me the versions.` If you have several tasks, tell the assistant which one you mean. Use the current draft to keep working. A fresh copy starts from the original files on disk.
 
 ## Two people, two tools, one feature
 
-This separate example uses the team handoff workflow. Ask explicitly for team workspaces and deliveries. Team initialization starts from a committed Git version. Your local bakery saves stay private and do not become team deliveries automatically.
+Ask explicitly for team workspaces and deliveries. Team initialization starts from a committed Git version. Your personal versions stay local until you choose to hand off work.
 
 Suppose the original membership price is CNY 99:
 

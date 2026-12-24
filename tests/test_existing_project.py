@@ -1,9 +1,10 @@
-"""First-use walkthrough with installed files only. Edits here are local fixtures."""
+"""Use a pre-existing folder with the installed Skill. Edits are local fixtures."""
 
 import json
 import os
 from pathlib import Path
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -16,19 +17,27 @@ sys.path.insert(0, str(ROOT / "prototype"))
 from local import LocalVersions, find_folder, scan
 
 
-class BakeryTests(unittest.TestCase):
+class ExistingProjectTests(unittest.TestCase):
     def setUp(self):
         temp = tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)
         self.home = Path(temp.name).resolve() / "全新 用户"
         self.home.mkdir()
-        self.library = self.home / "Easy GitHub"
-        self.source = self.library / "Bakery"
+        self.source = self.home / "我的 项目"
+        self.source.mkdir()
+        self.original = "<h1>项目主页</h1><p>联系方式</p>"
+        (self.source / "index.html").write_text(self.original)
+        (self.source / ".env").write_text("private fixture")
         self.skill = self.home / ".codex/skills/easy-github"
-        self.env = {"HOME": str(self.home), "LANG": "en_US.UTF-8", "PATH": os.environ["PATH"]}
+        # Use the real installer without invoking the developer's Codex.
+        binaries = self.home.parent / "bin"
+        binaries.mkdir()
+        (binaries / "git").symlink_to(shutil.which("git"))
+        (binaries / "python3").symlink_to(sys.executable)
+        self.env = {"HOME": str(self.home), "LANG": "en_US.UTF-8", "PATH": str(binaries)}
 
     def cli(self, script, *args, error=False):
-        result = subprocess.run([sys.executable, str(script), *args], cwd=self.home, env=self.env,
+        result = subprocess.run([sys.executable, str(script), *args], cwd=self.source, env=self.env,
                                 capture_output=True, encoding="utf-8", timeout=45)
         self.assertEqual(result.returncode, int(error), result.stdout + result.stderr)
         return json.loads(result.stdout or result.stderr)
@@ -36,8 +45,19 @@ class BakeryTests(unittest.TestCase):
     def invoke(self, *args, **kwargs):
         return self.cli(self.skill / "scripts/local.py", *args, **kwargs)
 
+    def begin(self):
+        info = self.invoke("inspect")
+        self.assertEqual(info["status"], "new")
+        self.assertEqual(Path(info["source"]), self.source)
+        self.assertEqual(info["files"], ["index.html"])
+        self.assertFalse(Path(info["state"]).exists())
+        first = self.invoke("begin", "--title", "修改标题", "--tool", "fixture",
+                            "--fingerprint", info["fingerprint"])
+        self.work = first["id"]
+        return first
+
     def task(self, command, *args, **kwargs):
-        return self.invoke("--source", self.source, command, "--work", self.work, *args, **kwargs)
+        return self.invoke(command, "--work", self.work, *args, **kwargs)
 
     def preview(self, result, heading):
         page = Path(result["preview"])
@@ -46,49 +66,50 @@ class BakeryTests(unittest.TestCase):
         data = json.loads(re.search(r'id="data">(.*?)</script>', text)[1])
         self.assertEqual(data["selected"], "draft")
         self.assertIn("<h1>" + heading + "</h1>", data["versions"][-1]["files"][0]["html"])
-        self.assertIn("09:00", text)
+        self.assertIn("联系方式", data["versions"][-1]["files"][0]["html"])
         self.assertIn("生成于", text)
         return page
 
     def test_install_edit_reopen_recover_and_take_a_copy(self):
-        result = self.cli(ROOT / "scripts/install_skill.py", "--target", "codex", "--bakery",
-                          "--lang", "zh-CN")
+        result = self.cli(ROOT / "scripts/install_skill.py", "--target", "codex", "--try-it")
+        self.assertEqual(result["status"], "installed")
         self.assertEqual(result["example"]["status"], "passed")
-        first = result["bakery"]
-        self.assertEqual(first["status"], "created")
-        self.assertEqual(Path(first["source"]), self.source)
-        self.work = first["work_id"]
+        self.assertEqual(set(self.home.iterdir()), {self.source, self.home / ".codex"})
+        first = self.begin()
         page = Path(first["workspace"]) / "index.html"
-        self.assertEqual(list(self.source.iterdir()), [self.source / "index.html"])
-        original = page.read_text()
-        original_preview = self.preview(first, "小麦面包房")
+        self.assertEqual(page.read_text(), self.original)
+        self.assertFalse((page.parent / ".env").exists())
+        original_preview = self.preview(self.task("preview", "--lang", "zh-CN"), "项目主页")
         original_bytes = original_preview.read_bytes()
 
-        page.write_text(original.replace("<h1>小麦面包房", "<h1>欢迎光临"))
+        page.write_text(self.original.replace("项目主页", "项目介绍"))
         changed = self.task("edited", "--attempt", "1", "--lang", "zh-CN")
-        fresh = self.preview(changed, "欢迎光临")
-        saved = self.task("save", "--attempt", "1", "--label", "欢迎版", "--handoff", "--lang", "zh-CN")
-        named = self.preview(saved, "欢迎光临")
-        page.write_text(original.replace("<h1>小麦面包房", "<h1>今日面包已出炉"))
+        fresh = self.preview(changed, "项目介绍")
+        saved = self.task("save", "--attempt", "1", "--label", "介绍版", "--handoff", "--lang", "zh-CN")
+        named = self.preview(saved, "项目介绍")
+        page.write_text(self.original.replace("项目主页", "最近更新"))
         late = self.task("edited", "--attempt", "1", "--lang", "zh-CN")
-        later = self.preview(late, "今日面包已出炉")
+        later = self.preview(late, "最近更新")
         stale = self.task("export", "--version", "draft", "--attempt", "1", "--handoff",
                           "--fingerprint", changed["fingerprint"], error=True)
         self.assertEqual(stale["error"]["code"], "draft_changed")
 
-        # Reopen without knowing any path or ID.
-        resumed = self.invoke("bakery", "--lang", "zh-CN")
-        self.assertEqual(resumed["status"], "resumed")
-        self.assertEqual(resumed["work_id"], self.work)
-        self.assertEqual(resumed["versions"][1]["label"], "欢迎版")
-        reopen = self.preview(resumed, "今日面包已出炉")
+        # Rediscover the draft from the open project, without prior task IDs.
+        task, = self.invoke("inspect")["tasks"]
+        self.assertEqual(task["title"], "修改标题")
+        self.assertEqual(task["saved_versions"], 1)
+        self.work = task["id"]
+        resumed = self.task("preview", "--lang", "zh-CN")
+        self.assertEqual(resumed["workspace"], first["workspace"])
+        self.assertEqual(resumed["versions"][1]["label"], "介绍版")
+        reopen = self.preview(resumed, "最近更新")
         keep = self.task("export", "--version", saved["version"]["id"])
-        self.assertIn("<h1>欢迎光临</h1>", Path(keep["entrypoint"]).read_text())
-        self.assertIn("今日面包已出炉", page.read_text())
+        self.assertIn("<h1>项目介绍</h1>", Path(keep["entrypoint"]).read_text())
+        self.assertIn("最近更新", page.read_text())
 
         restored = self.task("restore", "--version", saved["version"]["id"], "--attempt", "1",
                              "--handoff", "--lang", "zh-CN")
-        final = self.preview(restored, "欢迎光临")
+        final = self.preview(restored, "项目介绍")
         self.assertEqual(len({original_preview, fresh, named, later, reopen, final}), 6)
         self.assertEqual(original_preview.read_bytes(), original_bytes)
         self.assertEqual(restored["backup"]["fingerprint"], late["fingerprint"])
@@ -98,7 +119,8 @@ class BakeryTests(unittest.TestCase):
         folder = Path(taken["destination"])
         self.assertNotEqual(folder, Path(keep["destination"]))
         self.assertEqual(list(folder.iterdir()), [folder / "index.html"])
-        self.assertEqual((self.source / "index.html").read_text(), original)
+        self.assertEqual({p.name: p.read_text() for p in self.source.iterdir()},
+                         {"index.html": self.original, ".env": "private fixture"})
         self.assertEqual(taken["fingerprint"], saved["version"]["fingerprint"])
         # Move just the exported page away from the installation and all state.
         move = self.home / "成品"
@@ -106,56 +128,46 @@ class BakeryTests(unittest.TestCase):
         self.assertEqual((move / "index.html").read_bytes(), Path(keep["entrypoint"]).read_bytes())
         self.assertNotIn("Easy GitHub", (move / "index.html").read_text())
 
-    def test_archive_is_portable_and_existing_sample_survives_reopening_in_another_language(self):
+    def test_portable_archive_keeps_the_draft_when_switching_languages(self):
         with zipfile.ZipFile(ROOT / "dist/easy-github.skill") as archive:
             archive.extractall(self.skill.parent)
-        info = self.invoke("bakery")
+        info = self.begin()
         page = Path(info["workspace"]) / "index.html"
-        self.assertIn("<h1>Wheat Bakery</h1>", page.read_text())
+        english = self.task("preview")
+        self.assertIn('lang="en"', Path(english["preview"]).read_text())
         page.write_text("Personal draft")
-        reopened = self.invoke("bakery", "--lang", "zh-CN")
+        reopened = self.task("preview", "--lang", "zh-CN")
         self.assertEqual(reopened["workspace"], info["workspace"])
         self.assertEqual(page.read_text(), "Personal draft")
         self.assertIn("Personal draft", Path(reopened["preview"]).read_text())
         self.assertFalse((self.skill / "scripts/__pycache__").exists())
 
-    def test_git_managed_home_can_use_an_independent_practice_library(self):
+    def test_git_managed_home_can_export_the_selected_project_elsewhere(self):
         subprocess.run(["git", "init", "-q", str(self.home)], check=True, env=self.env)
         self.skill = ROOT / "skills/easy-github"
-        self.assertEqual(self.invoke("bakery", error=True)["error"]["code"], "library_in_repository")
-        self.assertFalse(self.library.exists())
-        self.assertEqual(self.invoke("bakery", "--library", self.home / "nested",
-                                     error=True)["error"]["code"], "library_in_repository")
-        self.assertFalse((self.home / "nested").exists())
-        self.skill = self.home / ".codex/skills/easy-github"
-        library = self.home.parent / "My bakery lessons"
-        opening = self.cli(ROOT / "scripts/install_skill.py", "--target", "codex", "--bakery",
-                           "--library", library)["bakery"]
-        self.assertEqual(opening["source"], str(library / "Bakery"))
-        self.assertEqual(opening["state"], str(library / "Bakery.handoff"))
-        self.assertEqual(self.invoke("bakery", "--library", library)["work_id"], opening["work_id"])
-        self.work = opening["work_id"]
-        self.source = Path(opening["source"])
-        result = self.task("export", "--version", opening["versions"][0]["id"])
-        self.assertEqual(Path(result["destination"]), library / "Exports/Bakery")
-        self.assertFalse(self.library.exists())
+        (self.home / "unrelated").write_text("other content")
+        opening = self.begin()
+        self.assertFalse(Path(opening["state"]).is_relative_to(self.home))
+        destination = self.home.parent / "成品"
+        result = self.task("export", "--version", opening["original"]["id"], "--dest", destination)
+        self.assertEqual(Path(result["destination"]), destination)
+        self.assertEqual(list(destination.iterdir()), [destination / "index.html"])
+        self.assertEqual((destination / "index.html").read_text(), self.original)
 
-    def test_unknown_folder_and_links_are_never_replaced(self):
+    def test_missing_folder_and_links_are_not_created_or_replaced(self):
         self.skill = ROOT / "skills/easy-github"
-        self.source.mkdir(parents=True)
-        file = self.source / "index.html"
-        file.write_text("mine")
-        result = self.invoke("bakery", error=True)
-        self.assertEqual(result["error"]["code"], "sample_conflict")
-        self.assertEqual(file.read_text(), "mine")
-        self.assertFalse((self.library / "Bakery.handoff").exists())
-        self.library.rename(self.home / "original")
-        self.library.symlink_to(self.home / "original")
-        self.assertEqual(self.invoke("bakery", error=True)["error"]["code"], "sample_conflict")
-        self.assertEqual(file.read_text(), "mine")
+        missing = self.home / "missing"
+        link = self.home / "alias"
+        link.symlink_to(self.source, target_is_directory=True)
+        for path in (missing, link, self.home):
+            with self.subTest(path=path):
+                report = self.invoke("--source", path, "inspect", error=True)
+                self.assertEqual(report["error"]["code"], "folder_error")
+        self.assertTrue(link.is_symlink())
+        self.assertEqual(set(self.home.iterdir()), {self.source, link})
+        self.assertEqual((self.source / "index.html").read_text(), self.original)
 
     def test_preview_failure_does_not_undo_or_duplicate_a_recorded_save(self):
-        self.source.mkdir(parents=True)
         source = find_folder(self.source)
         store = LocalVersions(Path(source["state"]))
         job = store.begin(source, scan(self.source)["fingerprint"], "Example", "test")

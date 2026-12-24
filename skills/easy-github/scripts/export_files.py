@@ -66,18 +66,15 @@ def export_folder(store, info, work_id, version_id, destination, *,
                   fingerprint=None, attempt=None, handoff=False, language="en"):
     """Freeze the selected files under the task lock. Never switch the active draft."""
     default = destination is None
-    if not default:
+    if default:
+        destination = Path.home().resolve() / "Easy GitHub" / "Exports" / Path(info["source"]).name
+    else:
         destination = Path(destination).expanduser()
         # macOS aliases its standard temporary directories under /private.
         if sys.platform == "darwin" and destination.parts[:2] in (("/", "tmp"), ("/", "var")):
             destination = Path("/private") / destination.relative_to("/")
 
     with store._task(info, work_id, attempt) as (_, work, root):
-        if default:
-            # Keep a relocated bakery's exports out of a Git-managed home too.
-            source = Path(info["source"])
-            library = source.parent if work.get("sample") == "bakery" else Path.home().resolve() / "Easy GitHub"
-            destination = library / "Exports" / source.name
         if version_id == "draft":
             store._require(handoff, "handoff_required", "Stop writing to the draft before exporting it.")
             store._require(attempt is not None and fingerprint, "draft_required",

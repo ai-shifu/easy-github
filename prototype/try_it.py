@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Try saving, previewing, restoring and exporting a temporary example."""
+"""Check saving, previewing, restoring and exporting with temporary files."""
 
 import json
 import os
@@ -59,7 +59,7 @@ def main():
     if sys.platform not in ("darwin", "linux") or sys.version_info < (3, 11):
         return fail("unsupported_runtime", "Use Python 3.11 or later on macOS or Linux.")
     if not shutil.which("git"):
-        return fail("missing_git", "Git is required to run the local example.")
+        return fail("missing_git", "Git is required to run the local self-test.")
 
     # Keep this standalone process independent of the caller's Git repository,
     # custom configuration, hooks and signing setup. Only local fetches are needed.
