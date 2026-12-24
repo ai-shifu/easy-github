@@ -57,6 +57,14 @@ class FirstExampleTests(unittest.TestCase):
         self.assertEqual(code, 0, report)
         self.assertEqual(report["delivered"], "Welcome")
 
+    def test_example_works_in_a_symlinked_temporary_directory(self):
+        alias = self.root / "temp link"
+        alias.symlink_to(self.temp, target_is_directory=True)
+        code, report = self.invoke(TMPDIR=str(alias))
+        self.assertEqual(code, 0, report)
+        self.assertEqual(report["status"], "passed")
+        self.assertTrue(alias.is_symlink())
+
     def test_incomplete_preview_is_not_reported_as_a_success(self):
         (self.scripts / "version_view.py").write_text(
             'def render_preview(directory, *args, **kwargs):\n'

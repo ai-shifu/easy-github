@@ -17,12 +17,12 @@
     "scripts/bakery/index.html": "71ac3a60c559be6570e65d0945dd2150408a8f435dadf2c233a96ad9fbf4df21",
     "scripts/bakery/zh-CN/index.html": "eba0107b982fd2d785dea24d84b69a79cbe05025b36ba69160a5d002e397cb30",
     "scripts/coders.py": "7f0a00d74888f865f176ef8b05d1632a4f5884c69b41969d10ce3b8240ba938b",
-    "scripts/export_files.py": "9d1075479ac70671bef00cad260ec4b8ef2281c4f2b00eedd4c8be5a85518b40",
+    "scripts/export_files.py": "020cbe8a675218cb0e3ebf4f93e09c7dc3a64dc0f12a5585d171a9e9e733b904",
     "scripts/folder_files.py": "0cc0f4ceb24ac4df87d9ef78cddce7b11b69192fbc1fdbddfe9bfa7ea0f699d4",
     "scripts/github_live.py": "e9f78953c45c6bd0058c2242bae607c6b9a827b6643301b1e5a8226b6f5f843a",
     "scripts/local.py": "745e62f28a427b5bb969d9d0880f7e51a9d1a6d8d1bf93d4b96ae6d817f525d8",
     "scripts/newgit.py": "a6876bc91e615f02cbcfa8ccdef9d03d9707c7ef9062916274560d5cb684ccec",
-    "scripts/try_it.py": "55c3cb546eb99501fad510007a62564cbebd752691fe5a3c77be46b0130b1e7c",
+    "scripts/try_it.py": "58632e1b5eac3f3c974020ba5a51013b1e8ab156a3e226bf90e2031326e1bf22",
     "scripts/version_view.py": "2ab22799e529c0f99042fe5c8ee430186fa65ecebc22a208f7029b969168430b"
   },
   "runtime_source": "Development sources live in prototype/; rebuild with scripts/package_skill.py."

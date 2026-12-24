@@ -75,8 +75,9 @@ def main():
         with tempfile.TemporaryDirectory(prefix="easy-github-example-") as directory:
             # Git reads per-user ignore and attributes files even when the
             # global config file is disabled. Give it a clean home as well.
-            os.environ.update(HOME=directory, XDG_CONFIG_HOME=directory)
-            result = example(Path(directory))
+            root = Path(directory).resolve(strict=True)
+            os.environ.update(HOME=str(root), XDG_CONFIG_HOME=str(root))
+            result = example(root)
     except (OSError, ValueError, PrototypeError) as error:
         return fail("example_failed", str(error))
     print(json.dumps(result))

@@ -67,7 +67,8 @@ def export_folder(store, info, work_id, version_id, destination, *,
     """Freeze the selected files under the task lock. Never switch the active draft."""
     default = destination is None
     if default:
-        destination = Path.home() / "Easy GitHub" / "Exports" / Path(info["source"]).name
+        # HOME can be an alias. Keep every component below it subject to O_NOFOLLOW.
+        destination = Path.home().resolve() / "Easy GitHub" / "Exports" / Path(info["source"]).name
     else:
         destination = Path(destination).expanduser()
     # macOS aliases its standard temporary directories under /private.

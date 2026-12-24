@@ -43,6 +43,23 @@ class ExportTests(unittest.TestCase):
             self.export(*args, **kwargs)
         self.assertEqual(error.exception.code, code)
 
+    def test_default_export_resolves_home_but_never_links_below_it(self):
+        home = self.root / "real home"
+        home.mkdir()
+        alias = self.root / "home link"
+        alias.symlink_to(home, target_is_directory=True)
+        with patch.dict(os.environ, HOME=str(alias)):
+            result = self.export(self.original)
+            exports = home / "Easy GitHub" / "Exports"
+            self.assertEqual(Path(result["destination"]), exports / self.source.name)
+            self.assertEqual(Path(result["entrypoint"]).read_bytes(), b"original\r\n")
+            exports.rename(home / "previous exports")
+            other = self.root / "other"
+            other.mkdir()
+            exports.symlink_to(other, target_is_directory=True)
+            self.check_error("invalid_destination", self.original)
+            self.assertEqual(list(other.iterdir()), [])
+
     def test_original_save_and_backup_remain_distinct_after_restore(self):
         page = self.draft / "index.html"
         page.write_text("welcome")
