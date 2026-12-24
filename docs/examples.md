@@ -16,6 +16,8 @@
 
 ## When you decide what to keep
 
+> Is everything ready? Just tell me for now.
+
 > Keep the first and third changes. Save the second for later.
 
 > If the third change needs the second, tell me before you add anything.

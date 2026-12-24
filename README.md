@@ -9,7 +9,7 @@ Easy GitHub is a skill for AI coding assistants like Codex and Claude Code. Tell
 ## What gets easier
 
 - **Save a version just by asking.** Keep it on your computer without a GitHub account, or ask your assistant to keep a private copy on GitHub too.
-- **Ask for three changes and keep just two.** Your assistant handles independent changes separately and tells you up front if any need to go together.
+- **You decide what to keep.** Ask for three changes and keep just two. Your assistant flags changes that need to go together and waits for your choice, even when every check passes.
 - **Understand a change months later.** Each description explains what changed, why and how it was checked. Your assistant keeps the title and description current as the code evolves.
 - **Know what's holding up a change.** Your assistant reports check results and review progress for each change. It holds back any change with unresolved review comments.
 - **Find and undo a single change.** By default, each independent change gets one entry in the project's history, even after several rounds of edits.
