@@ -8,9 +8,9 @@
 
 提问、讨论改动或与 AI 工具协作时，可以使用你习惯的语言。PR 标题、PR 描述和文档默认使用英文，方便不同语言背景的贡献者审查。
 
-英文文档是维护基线。简体中文译本位于 `README.zh-CN.md`、`CONTRIBUTING.zh-CN.md`、`docs/zh-CN/` 和 `skills/easy-github/references/zh-CN/`。请保持语言切换和相对链接有效。修改行为或操作说明时，同时更新两种语言，保留一致的能力边界、验证要求和事实区分。
+首页、用法示例和贡献指南保留英文和简体中文两版。行为有变化时，同步更新受影响的中英文文档，并检查语言切换链接。
 
-编程助手直接安装 [Skill 目录](skills/easy-github/)。直接编辑 `SKILL.md`、[简体中文译本](skills/easy-github/references/zh-CN/skill.md) 和 `agents/openai.yaml`，只保留一个入口。命令、ID 和用户内容保持原样。新增译本时，链接对应的英文原文并更新[目录检查](tests/test_skill_directory.py)。
+编程助手直接安装 [Skill 目录](skills/easy-github/)。所有语言共用一份英文 [SKILL.md](skills/easy-github/SKILL.md)。助手用用户的语言回复，命令、ID 和用户内容保持原样。
 
 ## 验证
 
@@ -26,7 +26,7 @@ python3 -m unittest discover -s tests -v
 
 ### 验收多轮对话中的决定
 
-自动化测试检查文件，并实际运行中英文指令中的 Git 命令。修改助手的行为时，用两种语言分别演练下表中受影响的场景。模拟工具返回结果，同时核对助手准备执行的操作和给用户的回复。演练期间不向 GitHub 写入。
+自动化测试检查文件，并实际运行 `SKILL.md` 中的 Git 命令。修改助手的行为时，用英文和简体中文分别演练下表中受影响的场景。模拟工具返回结果，同时核对助手准备执行的操作和给用户的回复。演练期间不向 GitHub 写入。
 
 | 场景 | 预期行为 |
 | --- | --- |

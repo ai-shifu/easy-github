@@ -7,15 +7,18 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 SKILL = ROOT / "skills/easy-github"
-EN = SKILL / "SKILL.md"
-ZH = SKILL / "references/zh-CN/skill.md"
+GUIDE = SKILL / "SKILL.md"
 UI = SKILL / "agents/openai.yaml"
+
+
+def guide_links():
+    return re.findall(r"\[[^\]]*\]\(([^)]*)\)", GUIDE.read_text(encoding="utf-8"))
 
 
 class SkillDirectoryTests(unittest.TestCase):
     def test_installation_contents(self):
-        files = {EN, ZH, UI, SKILL / "LICENSE"}
-        directories = {UI.parent, ZH.parent, ZH.parent.parent}
+        files = {GUIDE, UI, SKILL / "LICENSE"}
+        directories = {UI.parent}
         self.assertEqual(SKILL.resolve(), SKILL)
         self.assertEqual(set(SKILL.rglob("*")), files | directories)
         for path in sorted(files | directories):
@@ -24,7 +27,7 @@ class SkillDirectoryTests(unittest.TestCase):
         self.assertEqual((SKILL / "LICENSE").read_bytes(), (ROOT / "LICENSE").read_bytes())
 
     def test_entrypoint_and_display_metadata(self):
-        header, metadata, _ = EN.read_text(encoding="utf-8").split("---\n", 2)
+        header, metadata, _ = GUIDE.read_text(encoding="utf-8").split("---\n", 2)
         self.assertEqual(header, "")
         self.assertRegex(metadata, r"(?m)^name: easy-github$")
         self.assertRegex(metadata, r"(?m)^license: MIT$")
@@ -37,22 +40,21 @@ class SkillDirectoryTests(unittest.TestCase):
 
     def test_recovery_links_use_the_same_archive(self):
         archive = "https://github.com/ai-shifu/easy-github/blob/5150104e27c2ac9c694fe4ed3aff57e67e9d7ef2"
-        for guide, locale in ((EN, ""), (ZH, "zh-CN/")):
-            targets = re.findall(r"\[[^\]]*\]\(([^)]*)\)", guide.read_text(encoding="utf-8"))
-            for name in ("local", "workflow", "github"):
-                self.assertIn(f"{archive}/skills/easy-github/references/{locale}{name}.md", targets)
+        targets = guide_links()
+        for name in ("local", "workflow", "github"):
+            self.assertIn(f"{archive}/skills/easy-github/references/{name}.md", targets)
 
-    def test_local_links_and_language_switches(self):
-        for guide, other in ((EN, ZH), (ZH, EN)):
-            targets = re.findall(r"\[[^\]]*\]\(([^)]*)\)", guide.read_text(encoding="utf-8"))
-            links = set()
-            for target in targets:
-                if target.startswith(("https://", "#")):
-                    continue
-                path = Path(target.split("#", 1)[0])
-                self.assertFalse(path.is_absolute(), target)
-                linked = (guide.parent / path).resolve()
-                self.assertIn(SKILL, linked.parents, (guide, target))
-                self.assertTrue(linked.is_file(), (guide, target))
-                links.add(linked)
-            self.assertIn(other, links, guide)
+    def test_local_links_resolve_inside_the_installed_skill(self):
+        headings = re.findall(r"^#+ (.+)$", GUIDE.read_text(encoding="utf-8"), re.MULTILINE)
+        anchors = {"#" + heading.lower().replace(" ", "-") for heading in headings}
+        for target in guide_links():
+            if target.startswith("https://"):
+                continue
+            if target.startswith("#"):
+                self.assertIn(target, anchors)
+                continue
+            path = Path(target.split("#", 1)[0])
+            self.assertFalse(path.is_absolute(), target)
+            linked = (SKILL / path).resolve()
+            self.assertIn(SKILL, linked.parents, target)
+            self.assertTrue(linked.is_file(), target)

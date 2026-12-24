@@ -8,9 +8,9 @@ Start with an issue describing the problem or proposed improvement. Work on a se
 
 Use your preferred language when asking questions, discussing changes, or working with an AI tool. English is the default for PR titles, PR descriptions, and documentation so that contributors across languages can review the work.
 
-English documentation is the maintenance baseline. Simplified Chinese translations are provided in `README.zh-CN.md`, `CONTRIBUTING.zh-CN.md`, `docs/zh-CN/`, and `skills/easy-github/references/zh-CN/`. Keep the language-switch links and relative links working. When changing behavior or instructions, update both languages and preserve the same limits, verification requirements, and factual distinctions in each version.
+Maintain the homepage, examples and contribution guide in English and Simplified Chinese. When behavior changes, update the affected documents in both languages and check their language links.
 
-Agents install [the Skill directory](skills/easy-github/) directly. Edit `SKILL.md`, its [Simplified Chinese translation](skills/easy-github/references/zh-CN/skill.md) and `agents/openai.yaml` in place. Keep a single entry point. Preserve the spelling of commands, IDs and user content. If adding a translation, link it to the original and update the [directory checks](tests/test_skill_directory.py).
+Agents install [the Skill directory](skills/easy-github/) directly. Maintain one English [SKILL.md](skills/easy-github/SKILL.md) for all languages. The assistant replies in the user's language and preserves commands, IDs and user content.
 
 ## Verification
 
@@ -26,7 +26,7 @@ Use temporary repositories and simulated responses for offline tests. Keep crede
 
 ### Check decisions across conversations
 
-The automated tests check files and run Git commands from both guides. For changes to agent behavior, walk through the affected rows in both languages with simulated tool results. Check the proposed actions as well as the reply. Do not write to GitHub during this exercise.
+The automated tests check files and run Git commands from `SKILL.md`. For changes to agent behavior, walk through the affected rows in English and Simplified Chinese with simulated tool results. Check the proposed actions as well as the reply. Do not write to GitHub during this exercise.
 
 | Scenario | Expected behavior |
 | --- | --- |
