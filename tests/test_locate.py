@@ -123,6 +123,17 @@ class LocateTests(unittest.TestCase):
         self.assertEqual(resumed["tasks"][0]["attempt"], 2)
         self.assertFalse(workspace.with_name(workspace.name + ".handoff").exists())
 
+    def test_link_loops_in_state_paths_report_structured_errors(self):
+        loop = self.root / "loop"
+        loop.symlink_to(loop, target_is_directory=True)
+        self.locate(self.project, loop / "state", error="invalid_state")
+        manager = Prototype.initialize(self.project, self.state)
+        work = manager.start("local", "fixture", "title")
+        workspace = Path(work["workspace"])
+        workspace.rename(self.root / "retained")
+        workspace.symlink_to(workspace, target_is_directory=True)
+        self.locate(self.project, error="invalid_state")
+
     def test_relocated_state_and_replaced_workspaces_are_not_trusted(self):
         manager = Prototype.initialize(self.project, self.state)
         work = manager.start("local", "fixture", "title")

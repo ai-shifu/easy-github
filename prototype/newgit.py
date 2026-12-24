@@ -36,12 +36,21 @@ def _git_environment():
 
 def locate(directory: Path, state: Path | None = None):
     """Find a project's handoff directory without initializing or recovering it."""
+    def state_path(path):
+        # Non-strict resolve can silently leave a symlink loop on Python 3.13+.
+        try:
+            return path.resolve(strict=True)
+        except FileNotFoundError:
+            return path.resolve()
+        except (OSError, RuntimeError) as error:
+            raise PrototypeError("invalid_state", "Cannot resolve the saved project path.") from error
+
     if state is not None:
         # Normalize aliases like /tmp -> /private/tmp, but never follow a
         # link at the state directory itself.
         if state.is_symlink():
             raise PrototypeError("invalid_state", "Use the original state folder.")
-        state = state.resolve()
+        state = state_path(state)
 
     def inspect(*args):
         result = subprocess.run(
@@ -88,7 +97,7 @@ def locate(directory: Path, state: Path | None = None):
         for key, item in data["works"].items():
             expected = state / "workspaces" / f"{key}-a{item['attempt']}"
             if (key != item["id"] or expected.parent != state / "workspaces"
-                    or str(expected) != item["workspace"] or expected.resolve() != expected):
+                    or str(expected) != item["workspace"] or state_path(expected) != expected):
                 raise ValueError
             task = {field: item[field] for field in ("id", "title", "workspace", "attempt", "latest_delivery")}
             if item["latest_delivery"]:

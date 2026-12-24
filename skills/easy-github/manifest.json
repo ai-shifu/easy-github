@@ -14,7 +14,7 @@
     "references/zh-CN/workflow.md": "16903f577bc4190c2a7156029728f35f8465c1df25a6320d08ec29033d2423d8",
     "scripts/coders.py": "7f0a00d74888f865f176ef8b05d1632a4f5884c69b41969d10ce3b8240ba938b",
     "scripts/github_live.py": "e9f78953c45c6bd0058c2242bae607c6b9a827b6643301b1e5a8226b6f5f843a",
-    "scripts/newgit.py": "b150626c9601cfa28d0c9c16cdc12fca908588a834ee4577c40d66eae12119be",
+    "scripts/newgit.py": "3a616f739609187329808747e545bfd9842938fd6e986d8592e924c798e4b6af",
     "scripts/try_it.py": "98eb1819a6d041bf0aa495e4fb077805495d3451142a0b631e97accdf4d8ab08"
   },
   "runtime_source": "Development sources live in prototype/; rebuild with scripts/package_skill.py."
