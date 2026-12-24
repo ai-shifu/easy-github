@@ -1,4 +1,4 @@
-"""Use a pre-existing folder with the installed Skill. Edits are local fixtures."""
+"""Exercise legacy recovery tools separately from the installed Skill."""
 
 import json
 from pathlib import Path
@@ -9,7 +9,6 @@ import sys
 import tempfile
 import unittest
 from unittest.mock import patch
-import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "prototype"))
@@ -27,7 +26,7 @@ class ExistingProjectTests(unittest.TestCase):
         self.original = "<h1>项目主页</h1><p>联系方式</p>"
         (self.source / "index.html").write_text(self.original)
         (self.source / ".env").write_text("private fixture")
-        self.skill = self.home / ".codex/skills/easy-github"
+        self.tools = ROOT / "prototype"
         # Isolate the fixture from the developer's home and coding tools.
         binaries = self.home.parent / "bin"
         binaries.mkdir()
@@ -42,7 +41,7 @@ class ExistingProjectTests(unittest.TestCase):
         return json.loads(result.stdout or result.stderr)
 
     def invoke(self, *args, **kwargs):
-        return self.cli(self.skill / "scripts/local.py", *args, **kwargs)
+        return self.cli(self.tools / "local.py", *args, **kwargs)
 
     def begin(self):
         info = self.invoke("inspect")
@@ -69,10 +68,7 @@ class ExistingProjectTests(unittest.TestCase):
         self.assertIn("生成于", text)
         return page
 
-    def test_copied_skill_can_edit_reopen_recover_and_take_a_copy(self):
-        shutil.copytree(ROOT / "skills/easy-github", self.skill)
-        self.assertTrue((self.skill / "SKILL.md").is_file())
-        self.assertEqual(set(self.home.iterdir()), {self.source, self.home / ".codex"})
+    def test_relocated_tools_can_reopen_recover_and_export(self):
         first = self.begin()
         start = self.task("history")
         guard = self.task("before-edit", "--attempt", "1", "--fingerprint", start["fingerprint"], "--handoff")
@@ -99,6 +95,7 @@ class ExistingProjectTests(unittest.TestCase):
         self.assertEqual(stale["error"]["code"], "draft_changed")
 
         # Rediscover the draft from the open project, without prior task IDs.
+        self.tools = shutil.copytree(self.tools, self.home / "recovery", ignore=shutil.ignore_patterns("__pycache__"))
         task, = self.invoke("inspect")["tasks"]
         self.assertEqual(task["title"], "修改标题")
         self.assertEqual(task["saved_versions"], 1)
@@ -132,9 +129,7 @@ class ExistingProjectTests(unittest.TestCase):
         self.assertEqual((move / "index.html").read_bytes(), Path(keep["entrypoint"]).read_bytes())
         self.assertNotIn("Easy GitHub", (move / "index.html").read_text())
 
-    def test_portable_archive_keeps_the_draft_when_switching_languages(self):
-        with zipfile.ZipFile(ROOT / "dist/easy-github.skill") as archive:
-            archive.extractall(self.skill.parent)
+    def test_switching_languages_keeps_the_draft(self):
         info = self.begin()
         page = Path(info["workspace"]) / "index.html"
         english = self.task("preview")
@@ -144,11 +139,9 @@ class ExistingProjectTests(unittest.TestCase):
         self.assertEqual(reopened["workspace"], info["workspace"])
         self.assertEqual(page.read_text(), "Personal draft")
         self.assertIn("Personal draft", Path(reopened["preview"]).read_text())
-        self.assertFalse((self.skill / "scripts/__pycache__").exists())
 
     def test_git_managed_home_can_export_the_selected_project_elsewhere(self):
         subprocess.run(["git", "init", "-q", str(self.home)], check=True, env=self.env)
-        self.skill = ROOT / "skills/easy-github"
         (self.home / "unrelated").write_text("other content")
         opening = self.begin()
         self.assertFalse(Path(opening["state"]).is_relative_to(self.home))
@@ -159,7 +152,6 @@ class ExistingProjectTests(unittest.TestCase):
         self.assertEqual((destination / "index.html").read_text(), self.original)
 
     def test_missing_folder_and_links_are_not_created_or_replaced(self):
-        self.skill = ROOT / "skills/easy-github"
         missing = self.home / "missing"
         link = self.home / "alias"
         link.symlink_to(self.source, target_is_directory=True)

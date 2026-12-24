@@ -10,17 +10,16 @@ Use your preferred language when asking questions, discussing changes, or workin
 
 English documentation is the maintenance baseline. Simplified Chinese translations are provided in `README.zh-CN.md`, `CONTRIBUTING.zh-CN.md`, `docs/zh-CN/`, and `skills/easy-github/references/zh-CN/`. Keep the language-switch links and relative links working. When changing behavior or instructions, update both languages and preserve the same limits, verification requirements, and factual distinctions in each version.
 
-Additional translations are welcome. Follow the existing locale naming and directory layout, link each translation to its English source, and add translated Skill references to the explicit file list in `scripts/package_skill.py`. Keep a single top-level `SKILL.md` entrypoint so installing another translation does not create a competing Skill. Commands, IDs, JSON fields, and status values keep their original spelling; explain their meaning in the reader's language.
+Agents install [the Skill directory](skills/easy-github/) directly. Edit `SKILL.md`, its [Simplified Chinese translation](skills/easy-github/references/zh-CN/skill.md) and `agents/openai.yaml` in place. Keep a single entry point. Preserve the spelling of commands, IDs and user content. If adding a translation, link it to the original and update the [directory checks](tests/test_skill_directory.py).
 
-## Source changes and verification
+## Verification
 
-Runtime sources live in `prototype/`. The Skill's `scripts/` directory contains generated copies. After changing runtime sources or Skill contents, rebuild the package instead of maintaining two implementations:
+The Skill needs no build step. Contributors use Python and Git to run offline checks.
 
 ```bash
-python3 scripts/package_skill.py
 python3 -m unittest discover -s tests -v
 ```
 
-Tests use temporary Git repositories and simulated transports; they do not require GitHub credentials or model services. For integration checks with real tools or GitHub, explicitly select a test repository and retain the exact versions and evidence of actual execution. Do not describe simulations as human reviews or real execution by an external AI tool.
+Check that the installed directory contains only the intended files and that both copies of `LICENSE` match. Keep the recovery links pinned to a complete, compatible version. Never bypass the archived adapter's test-repository, delivery or exact-version checks.
 
-Keep `LICENSE` and the Skill's bundled license identical. Do not commit credentials, personal runtime logs, or work-state directories. New capabilities should have checks of actual behavior, especially exact-version binding, rejection of stale candidates, and preservation of original workspaces.
+Use temporary repositories and simulated responses for offline tests. Keep credentials, personal logs and work state out of commits. Distinguish simulations from real reviews and external AI runs. Only perform live integration tests in an explicitly selected test repository and verify the exact commits involved.
