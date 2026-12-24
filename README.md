@@ -2,9 +2,18 @@
 
 [English](README.md) | [简体中文](README.zh-CN.md)
 
-**Asked AI for three changes and only want to keep two?**
+**Let your AI assistant handle Git and GitHub so your codebase stays easy to maintain.**
 
-Keep working in Codex or Claude Code. Choose which changes to use now and which to save for later. Your assistant will tell you if any need to go together.
+Easy GitHub is a skill for AI coding assistants like Codex and Claude Code. Tell your assistant what to change and what to keep. It follows your project's rules. You don't need to memorize commands or learn Git and GitHub terminology.
+
+## What gets easier
+
+- **Save a version just by asking.** Keep it on your computer without a GitHub account, or ask your assistant to keep a private copy on GitHub too.
+- **Ask for three changes and keep just two.** Your assistant handles independent changes separately and tells you up front if any need to go together.
+- **Understand a change months later.** Each description explains what changed, why and how it was checked. Your assistant keeps the title and description current as the code evolves.
+- **Know what's holding up a change.** Your assistant reports check results and review progress for each change. It holds back any change with unresolved review comments.
+- **Find and undo a single change.** By default, each independent change gets one entry in the project's history, even after several rounds of edits.
+- **Protect work in progress.** Your assistant asks before an update could overwrite unfinished work. Afterward, it checks that the project on your computer matches your choices.
 
 ## Install
 
@@ -15,24 +24,16 @@ Please install Easy GitHub.
 https://github.com/ai-shifu/easy-github/tree/main/skills/easy-github
 ```
 
-## Open your project and ask for changes as usual
+## Open your project and try these requests
 
-You can save versions on your computer without a GitHub account. You can also keep a private copy of your code on GitHub.
+> Save the current version on my computer first.
 
-> Make all three changes. Show me what changed and which checks passed for each one.
+> Make the three changes we discussed. Tell me whether each one passed its checks.
 
 > Take a look at the feedback. Fix what makes sense and ask me if you're unsure.
 
-Your assistant holds any change with unresolved feedback and tells you why.
+> Keep the first and third changes. Save the second for later. Check that the project on my computer matches what I picked.
 
-> Keep the first and third changes. Leave the second one as it was.
-
-Your assistant checks the project on your computer and tells you which changes are in place. If updating could overwrite unfinished work, it stops and asks first.
-
-## Look back or undo a change
-
-> What changed yesterday? Just show me. Leave the files alone.
-
-> Undo the edit you just made. Keep my other changes.
+> I want to undo one of yesterday's changes. Show me what changed first. Leave the files alone for now.
 
 [More examples](docs/examples.md) · [Contributing](CONTRIBUTING.md) · [MIT license](LICENSE)
