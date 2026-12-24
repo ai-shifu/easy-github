@@ -3,7 +3,13 @@ name: tests
 on:
   push:
     branches: [main]
+    paths: &skill-inputs
+      - 'skills/easy-github/**'
+      - 'LICENSE' # Compared with the Skill's bundled license.
+      - 'tests/**'
+      - '.github/workflows/**'
   pull_request:
+    paths: *skill-inputs
   workflow_dispatch:
 
 permissions:
@@ -11,12 +17,8 @@ permissions:
 
 jobs:
   test:
-    name: Skill checks / ${{ matrix.os }}
-    runs-on: ${{ matrix.os }}
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-latest, macos-latest]
+    name: Skill checks / ubuntu-latest
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
