@@ -23,6 +23,8 @@ Open your project and say what you want to change. If it's your first time savin
 
 > Take a look at the feedback. Fix what makes sense and ask me if you're unsure.
 
+If any review feedback is still open, your assistant holds that change and tells you what needs attention.
+
 > Keep the first and third changes. Leave the second one as it was.
 
 Your assistant checks your project on this computer and confirms what you kept.
