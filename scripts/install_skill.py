@@ -139,7 +139,9 @@ def _install_for_example(target, dest):
     destination = destination_for(target, dest)
     shared = Path.home() / ".agents" / "skills" / NAME
     if dest is None and target in (None, "codex") and os.path.lexists(shared):
-        if destination != shared and os.path.lexists(destination):
+        # Both destinations end in NAME. Compare parents so a linked skills
+        # directory counts once, but two separate leaf links still conflict.
+        if os.path.lexists(destination) and not destination.parent.samefile(shared.parent):
             raise InstallError(f"Found Easy GitHub in both {shared} and {destination}. "
                                "Choose which copy to keep before trying again.")
         # A shared developer link is usable only if its entire target matches

@@ -168,6 +168,16 @@ class TryItInstallerTests(unittest.TestCase):
         self.assertIn("both", self.invoke(success=False)["error"])
         self.assertTrue(self.shared.is_symlink())
 
+    def test_shared_parent_alias_is_one_install_but_two_leaf_links_are_ambiguous(self):
+        self.invoke("--dest", self.shared)
+        self.codex.parent.parent.mkdir()
+        self.codex.parent.symlink_to(self.shared.parent, target_is_directory=True)
+        self.assertEqual(self.invoke()["status"], "unchanged")
+        self.codex.parent.unlink()
+        self.codex.parent.mkdir()
+        self.codex.symlink_to(self.shared, target_is_directory=True)
+        self.assertIn("both", self.invoke(success=False)["error"])
+
     def test_codex_never_runs_or_writes_through_a_broken_or_modified_shared_link(self):
         developer = self.home / "developer"
         self.shared.parent.mkdir(parents=True)
