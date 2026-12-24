@@ -1,5 +1,6 @@
 """Render a self-contained, read-only view of exported local versions."""
 
+from datetime import datetime, timezone
 from html import escape
 from html.parser import HTMLParser
 import json
@@ -84,21 +85,34 @@ def _files(root, budget):
     return {"files": files, "omitted": len(paths) - len(files)}
 
 
+def _prompts(number, draft, lang):
+    """Only saved versions have stable numbers. Actions take place in the chat."""
+    if lang == "zh-CN":
+        target = "当前草稿" if draft else f"第 {number} 版"
+        keep = "帮我把当前草稿留一版，保存在本机。" if draft else f"恢复到{target}，保留当前草稿。"
+        return [keep, f"把{target}导出到一个新文件夹，告诉我在哪里。"]
+    target = "the current draft" if draft else f"version {number}"
+    keep = "Save the current draft as a local version." if draft else f"Restore {target} and keep my current draft."
+    return [keep, f"Export {target} to a new folder and show me where it is."]
+
+
 def render_preview(directory: Path, title: str, versions: list[dict], selected: str,
                    language: str = "en") -> Path:
     """Use only the named version folders. Never load user code into the viewer."""
     if not versions or selected not in {item["id"] for item in versions}:
         raise ValueError("Choose a version from this task.")
     directory = Path(directory).resolve(strict=True)
+    lang = "zh-CN" if language == "zh-CN" else "en"
     entries = []
-    for item in versions:
+    for number, item in enumerate(versions, 1):
         root = Path(item["path"])
         if root.is_symlink() or not root.is_dir() or root.resolve().parent != directory:
             raise ValueError("Expected an exported version inside the preview directory.")
         entry = {key: item[key] for key in ("id", "kind", "label", "created_at")}
+        entry["prompts"] = _prompts(number, item["kind"] == "draft", lang)
         entries.append({**entry, **_files(root, 4 * 1024 * 1024 // len(versions))})
-    lang = "zh-CN" if language == "zh-CN" else "en"
-    data = json.dumps({"title": title, "versions": entries, "selected": selected},
+    data = json.dumps({"title": title, "versions": entries, "selected": selected,
+                       "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds")},
                       ensure_ascii=False, separators=(",", ":")).replace("<", r"\u003c")
     shell = _PAGE.replace("@LANG@", lang).replace("@NONCE@", secrets.token_urlsafe(18))
     output = directory / "index.html"
@@ -114,36 +128,53 @@ _PAGE = """<!doctype html>
 <title>Easy GitHub</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f6f7f4;color:#172f30;font:16px/1.55 system-ui,sans-serif}
-main{width:min(1140px,93%);margin:28px auto}header,.bar{display:flex;align-items:center;justify-content:space-between;gap:10px}
-header{font-size:14px;color:#126756;padding-bottom:16px;border-bottom:1px solid #d6dfdc}
-h1{font-size:clamp(24px,4vw,36px);line-height:1.25;margin:24px 0;overflow-wrap:anywhere}
-section{display:grid;grid-template-columns:minmax(210px,26%) 1fr;gap:24px}
+main{width:min(1140px,93%);margin:20px auto}header,.bar,.intro{display:flex;align-items:center;justify-content:space-between;gap:10px}
+header{font-size:14px;color:#126756;padding-bottom:12px;border-bottom:1px solid #d6dfdc}
+.intro{margin:16px 0 6px;flex-wrap:wrap;gap:6px}
+h1{font-size:clamp(24px,4vw,32px);line-height:1.25;margin:0;overflow-wrap:anywhere}
+time{font-size:14px;font-weight:600;color:#126756;font-variant-numeric:tabular-nums}
+p{color:#526969;font-size:14px;margin:12px 0}#notice{margin:0 0 18px}
+section{display:grid;grid-template-columns:minmax(210px,26%) minmax(0,1fr);gap:24px}
 article{min-width:0;background:white;border-radius:15px;overflow:hidden;border:1px solid #d6dfdc}
 button,select{font:inherit;color:inherit;text-align:left;cursor:pointer}
 button{padding:13px 16px;border:1px solid transparent;display:block;width:100%;background:transparent;border-radius:12px;overflow-wrap:anywhere}
 button:hover{background:#ecf1ed}button[aria-pressed=true]{background:#e1f2e8;border-color:#5f9383;color:#104f43}
 button b{display:block;font-size:14px}button small{display:block;color:#526969;margin-top:4px}
 .bar{padding:12px 18px;border-bottom:1px solid #e5e9e7}select{width:75%;padding:6px;border:1px solid #d6dfdc;border-radius:6px;background:white;font-size:14px}
-iframe,pre{display:block;width:100%;height:clamp(280px,47vh,640px);border:0;margin:0}
+iframe,pre{display:block;width:100%;height:clamp(502px,56vh,640px);border:0;margin:0}
 pre{padding:22px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}
-[hidden]{display:none}footer{padding:16px 20px;border-top:1px solid #e5e9e7;color:#315550;background:#f9fcfa;overflow-wrap:anywhere}
-p{color:#526969;font-size:14px}#prompt{display:block;font-weight:600;user-select:all}
-@media(max-width:680px){section{grid-template-columns:1fr;gap:14px}nav{display:flex;overflow:auto;gap:6px}button{min-width:145px;padding:10px}}
+[hidden]{display:none}footer{padding:14px 18px;border-top:1px solid #e5e9e7;background:#f9fcfa;overflow-wrap:anywhere}
+#tip{font-size:14px;color:#526969}
+dl{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;margin:8px 0 0;font-size:15px}
+dt{color:#126756;font-weight:600}dd{margin:0;user-select:all}
+@media(max-width:680px){section{grid-template-columns:minmax(0,1fr);gap:14px}nav{display:flex;overflow:auto;gap:6px}button{min-width:145px;padding:10px}}
 </style>
 <main><header><b>Easy GitHub</b><span id="mode"></span></header>
-<h1></h1><section><nav></nav><article>
+<div class="intro"><h1></h1><time></time></div><p id="notice"></p>
+<section><nav></nav><article>
 <div class="bar"><label for="file"></label><select id="file"></select></div>
 <iframe sandbox="" referrerpolicy="no-referrer" hidden></iframe><pre hidden></pre>
-<footer><span id="tip"></span><span id="prompt"></span></footer>
-</article></section><p></p></main>
+<footer><span id="tip"></span><dl aria-live="polite">
+<dt id="action"></dt><dd id="prompt"></dd>
+<dt id="export"></dt><dd id="folder"></dd></dl></footer>
+</article></section><p id="limits"></p></main>
 <script type="application/json" id="data">@DATA@</script>
 <script nonce="@NONCE@">
-const el=s=>document.querySelector(s), {title,versions,selected}=JSON.parse(el('#data').textContent);
+const el=s=>document.querySelector(s), {title,versions,selected,generated_at}=JSON.parse(el('#data').textContent);
 const zh=document.documentElement.lang==='zh-CN', t=(en,cn)=>zh?cn:en;
 const names={original:t('Original','原件'),saved:t('Saved','留存版'),backup:t('Before restore','恢复前备份'),draft:t('Draft','当前草稿')};
 const frame=el('iframe'), text=el('pre'), menu=el('select'), nav=el('nav');
 document.title=title+' · Easy GitHub';el('h1').textContent=title;
 el('#mode').textContent=t('Local preview · Read only','本地预览 · 仅供查看');
+const timestamp=el('time');
+timestamp.dateTime=generated_at;
+timestamp.textContent=t('Generated ','生成于 ')+new Date(generated_at).toLocaleString(document.documentElement.lang,
+    {dateStyle:'medium',timeStyle:'medium'});
+el('#notice').textContent=t('This page stays as it was when generated. After an edit or restore, open the new link from your assistant.',
+    '这个预览不会自动刷新。修改或恢复后，请打开助手发来的新链接。');
+el('#tip').textContent=t('Copy one of these messages and send it to your assistant in the same chat.',
+    '选一句复制，回到刚才的对话发给助手。');
+el('#export').textContent=t('Export','导出');
 el('label').textContent=t('File','文件');frame.title=t('Page preview','网页预览');
 function show(file){
   const html=file?.html;
@@ -158,11 +189,10 @@ function choose(item,index){
   if(item.files.some(f=>f.name===previous))menu.value=previous;
   menu.disabled=!item.files.length;
   menu.onchange=()=>show(item.files[menu.selectedIndex]);menu.onchange();
-  const draft=item.kind==='draft', n=index+1;
-  el('#tip').textContent=draft?t('To keep this draft, tell your assistant','想保留当前草稿，可以对助手说'):t('To restore this version, tell your assistant','要恢复这一版，可以对助手说');
-  el('#prompt').textContent=draft?t('Save this draft as a local version.','把这个草稿留一版，保存在本机。'):
-      t(`Restore version ${n} of “${title}” and keep my current draft.`,`把“${title}”恢复到第 ${n} 版，保留当前草稿。`);
-  el('p').textContent=t('Static preview only. Scripts and external resources are disabled.','这里展示静态内容，不运行脚本，也不加载外部资源。')+
+  el('#action').textContent=item.kind==='draft'?t('Save','留一版'):t('Restore','恢复');
+  el('#prompt').textContent=item.prompts[0];
+  el('#folder').textContent=item.prompts[1];
+  el('#limits').textContent=t('Static preview only. Scripts and external resources are disabled.','这里展示静态内容，不运行脚本，也不加载外部资源。')+
     (item.omitted?t(` ${item.omitted} more files are not listed.`,`另有 ${item.omitted} 个文件未列出。`):'');
 }
 versions.forEach((item,i)=>{

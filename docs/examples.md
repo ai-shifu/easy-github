@@ -2,52 +2,37 @@
 
 [English](examples.md) | [简体中文](zh-CN/examples.md)
 
-These examples describe intended actions and expected workflows. They do not claim that any action has succeeded in your current project. `$easy-github` is the Codex invocation syntax; use `/easy-github` in Claude Code.
+## Make a bakery page and take it with you
 
-Easy GitHub manages versions and handoffs. Your chosen coding tool still writes the application code. Final reports should distinguish actual results, AI recommendations, and human decisions.
+With Codex or Claude Code on your Mac or Linux computer, you can make a web page that opens offline. You can start without any project files or a GitHub account.
 
-## Try a new heading on a bakery homepage
+### 1. Open the bakery
 
-### Start with the files on your computer
-
-In Codex or Claude Code, open the **Bakery** folder containing your homepage, `index.html`. An ordinary folder works. In this example the page heading reads “Wheat Bakery”. You just changed the opening time from 8 AM to 9 AM. Save that edit in your editor first.
+Send the [installation message on the home page](../README.md) to your assistant. If you already see a bakery preview, go straight to step 2. If you have Easy GitHub installed and want to open the bakery, send this message. In Claude Code, use `/easy-github` in place of `$easy-github`.
 
 ```text
-$easy-github Check this folder and tell me what you'll copy and skip.
-Make sure the homepage says 9 AM. Leave the original alone and keep everything local.
+$easy-github I don't have a project. Help me make a bakery website.
 ```
 
-Check that `index.html` is included and that the assistant found 9 AM. If it still sees 8 AM, check which folder you opened and whether you saved the file. Ask it to check again before starting.
+Open the preview link. The first time, look for **Wheat Bakery**, a loaf of bread, a menu and the hours **09:00 – 18:00**. If you've tried the bakery before, the assistant reopens your work.
+
+### 2. Try two headings
+
+Send these messages one at a time. Wait for your assistant to finish each step.
 
 ```text
-Start a local copy called “Bakery heading”. In the copy, change the large heading
-on the page to “Welcome”. Keep the browser tab title and opening time.
-Show me the preview.
-```
-
-Your coding tool edits the draft. Easy GitHub keeps the starting files as version 1. Open the local preview the assistant gives you and select `index.html`. Switch between the original and the draft. Both should show 9 AM.
-
-### Save a version and keep experimenting
-
-Once the editor has finished writing, send these messages one at a time. Wait for the save to finish before making the next change.
-
-```text
-Save this draft locally as “Welcome”. Don't send it to anyone.
+Change the large heading on the page to “Welcome”. Keep the hours and browser tab title as they are.
 ```
 
 ```text
-Now try “Fresh bread is ready” as the heading. Leave that as a draft.
+Save this version as “Welcome”.
 ```
-
-Keep the original folder and the history folder the assistant identifies. For a standalone folder called `Bakery`, the default is `Bakery.handoff` beside it. Leave both in place. Saving a version here does not publish the site or send anything for review.
-
-### Find it in a new chat and restore it
-
-Reopen the original **Bakery** folder in your coding tool. Start a new chat and ask for the task by name.
 
 ```text
-$easy-github Find “Bakery heading” and show me the saved versions and current draft.
+Try “Fresh bread is ready” as the heading. Keep this one as a draft.
 ```
+
+**Open the newest link in the chat.** Your assistant gives you a new preview after each edit, save and restore. Earlier previews stay as they were when generated. Click the entries to compare the headings. The opening hours should stay the same.
 
 | Preview entry | Heading |
 |---|---|
@@ -55,15 +40,45 @@ $easy-github Find “Bakery heading” and show me the saved versions and curren
 | 2 · Saved | Welcome |
 | 3 · Draft | Fresh bread is ready |
 
-The preview is a read-only snapshot. You can switch versions and files there. It shows static HTML and text, with scripts and external resources disabled. Images, binary files and large files may appear by name only. Ask for a fresh preview after editing.
+### 3. Pick your favorite
 
-Once all tools have stopped editing the draft, **return to the chat** and tell the assistant which version you want.
+You can stay in the same chat. If you start a new one, ask the assistant to pick up where you left off.
 
 ```text
-Restore version 2, “Welcome”. Keep my current draft and show me the result.
+$easy-github Reopen my “Wheat Bakery” example and show me the versions.
 ```
 
-Easy GitHub first saves “Fresh bread is ready” as a **Before restore** backup. It creates a new working copy of “Welcome” and keeps the old copy. Your original still says “Wheat Bakery”. To switch back, ask the assistant to **restore the “Fresh bread is ready” backup**. Continue editing in the new folder the assistant reports.
+To keep editing the Welcome version, send this message in the chat.
+
+```text
+Restore “Welcome” and keep my current draft.
+```
+
+In the new preview, the draft should now say **Welcome**. Select **Before restore** to see **Fresh bread is ready**. You can restore that backup later.
+
+### 4. Take the page with you
+
+```text
+Export the current draft to a new folder. Show me where it is and which file to open.
+```
+
+Open the folder your assistant links to and **double-click `index.html`**. You should see the bakery with the heading “Welcome”. This page works offline, even on a computer without Easy GitHub. You can move the exported folder or give it to someone else. Exporting leaves your live website alone.
+
+You can also skip restoring and ask to **export the saved Welcome version** directly. The current draft stays as it is.
+
+- The default export goes to `~/Easy GitHub/Exports/Bakery`. The next export goes to `Bakery 2`, and so on.
+- To keep editing later, leave `~/Easy GitHub/Bakery` and `~/Easy GitHub/Bakery.handoff` in place. Keep your history and preview links private.
+
+## Try your own files
+
+Save your files in your editor and open the project folder in your assistant. An ordinary folder works. For example, suppose you just changed your website's opening time from 8 AM to 9 AM.
+
+```text
+$easy-github Check which files you'll copy and skip. Make sure my page says 9 AM.
+In a copy, change the main heading to “Welcome”. Leave my originals alone and keep everything local.
+```
+
+Your coding tool edits the copy. If the assistant sees 8 AM, check the folder and save your latest changes before trying again. Follow the same steps to save, restore and export. The preview shows static HTML and text. Scripts and external resources stay disabled. Some files appear by name only. Other projects may need their own software to run after export.
 
 ## Two people, two tools, one feature
 

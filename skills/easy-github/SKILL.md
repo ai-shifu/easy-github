@@ -1,7 +1,7 @@
 ---
 name: easy-github
 license: MIT
-description: Try edits in a copy of any local project folder, save versions, preview results and restore an earlier draft. Use for requests like 保留原件, 留一版, 看看上次的修改 or 恢复上一版, and for explicit team handoffs, reviews and test PRs. Business coding stays with the user's tool. GitHub writes support private test repositories only.
+description: Start with an editable bakery page without a project, or edit a local copy. Preview changes, save or restore versions, and export a standalone folder. Use for requests like 我没有项目, 打开面包房, 保留原件, 留一版, 恢复上一版 or 导出这一版, and for explicit team handoffs, reviews and test PRs. Business coding stays with the user's tool. GitHub writes support private test repositories only.
 ---
 
 # Easy GitHub
@@ -14,9 +14,11 @@ Resolve scripts from the **directory containing this SKILL.md** and call them by
 
 ## First conversation
 
-- For a bare invocation, “try it” or “show me how”, run `python3 "<skill-directory>/scripts/try_it.py"`. Only report success on exit zero with `status=passed`. Explain the simulated edits in a temporary folder. The original stayed `Hello`, the saved version (`delivered`) restored to `Welcome` and the backup restored to `Draft`. No user project, GitHub account or extra AI was needed. The example cleaned up. Offer one next message such as “Try a new homepage heading in a copy.”
-- For a concrete task, skip the demo. Use the current folder and coding tool. Read [local versions](references/local.md) and run `inspect`. Use an existing task when the user wants to continue. A new task starts from files on disk, including changes the user saved without committing. Never require Git setup in the original folder.
-- For “save a version”, “show me” or “go back”, use local `save`, `preview` or `restore`. Give a clickable local preview. Before restoring, identify the exact saved version by name or position in this task. Report where the earlier draft was kept and verify the new draft. A personal save stays on this computer.
+- If the user has no project, wants to learn by doing or asks for the bakery, use [local versions](references/local.md) and `local.py bakery`. It creates or resumes a persistent practice folder. If the installer already returned `bakery`, use that task and link its preview immediately. Suggest one edit such as “Change the heading to Welcome.” Never ask the user to bring a project.
+- For a self-test or a request to leave no files behind, run `python3 "<skill-directory>/scripts/try_it.py"`. Report success only with exit zero and `status=passed`. This simulates editing, saving, restoring and exporting in a temporary folder that is removed. For a bare invocation, offer the editable bakery or a copy of the open project.
+- For a real project use the current folder and coding tool. Read [local versions](references/local.md) and run `inspect`. A new copy starts from files saved on disk, including uncommitted changes. Resume a matching task when requested. Never require Git setup in the original folder.
+- **After every edit**, finish with `edited` and send the new clickable preview without waiting for a request. After `save` or `restore`, use the fresh preview in its result. Old links do not refresh. Verify the new draft and explain where the previous one was kept. Personal versions stay local.
+- For “take it with me”, “export” or “give me the files”, use `export` for the requested saved version or verified current draft. Link the new folder and its entry page. Tell the user what to open and whether anything was skipped. Keep history private. Never infer publishing permission from an export.
 - Ask only for missing information. Reuse the task title, tool, latest attempt and paths the manager can find. Let the coding tool edit only the returned workspace. Do not make the user move files, open a terminal or repeat their request elsewhere.
 
 ## Explicit team handoffs

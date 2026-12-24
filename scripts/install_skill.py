@@ -24,6 +24,7 @@ KNOWN_MANIFESTS = {
     "0.1.2": "3889d2bf115a7cc5d5a3d05f21335eb2413d7650c1c04a2beb331237df2dc906",  # 513742e
     "0.1.3": "51a7673f48a6f7b6cecb56b38ea9f6c316d3a581ee3f68e1ae55b32e06ab8efe",  # 9b3272a
     "0.1.4": "58c4bc9cfac308fdd82f4e3bcf2e8b31eb9ded30b61167485e74a029d262ec77",  # 6526e85
+    "0.2.0": "4fa27ddbffb216e8e5b8b9b45b650243b5973ff6435d1f9f8a6046e87999e832",  # ff96577
 }
 
 
@@ -331,6 +332,20 @@ def _codex_discovered(directory, timeout=5):
         return False
 
 
+def _open_bakery(directory, language, tool):
+    """Use only the installed, verified package. Keep the editable sample after self-test."""
+    command = [sys.executable, "-E", "-S", "-B", str(directory / "scripts/local.py"),
+               "bakery", "--lang", language, "--tool", tool]
+    try:
+        result = subprocess.run(command, capture_output=True, encoding="utf-8")
+        report = json.loads(result.stdout)
+    except (OSError, ValueError) as error:
+        raise InstallError("Could not open the bakery project.") from error
+    if result.returncode or not report.get("preview"):
+        raise InstallError(report.get("error", {}).get("message", "Could not open the bakery preview."))
+    return report
+
+
 def main():
     for stream in (sys.stdout, sys.stderr):
         if hasattr(stream, "reconfigure"):
@@ -343,10 +358,13 @@ def main():
                              help="Absolute path to a custom skill directory")
     parser.add_argument("--try-it", action="store_true",
                         help="Install or upgrade a recognized, unchanged release and run the local example")
+    parser.add_argument("--bakery", action="store_true",
+                        help="Include --try-it, then create or reopen your editable bakery page")
+    parser.add_argument("--lang", choices=("en", "zh-CN"), default="en")
     args = parser.parse_args()
     result = {}
     try:
-        if args.try_it:
+        if args.try_it or args.bakery:
             result, directory = _install_for_example(args.target, args.dest)
             if "example" not in result:
                 result["example"] = _run_example(directory)
@@ -360,10 +378,17 @@ def main():
             if not args.dest:
                 command = "/easy-github" if args.target == "claude" else "$easy-github"
                 result["prompt"] = command + " Show me the example."
+            if args.bakery:
+                tool = args.target or ("local" if args.dest else "codex")
+                result["bakery"] = _open_bakery(directory, args.lang, tool)
+                result["prompt"] = ("把面包房网页的大标题改成“欢迎光临”。" if args.lang == "zh-CN"
+                                    else "Change the bakery page heading to “Welcome”.")
         else:
             result = install(destination=destination_for(args.target, args.dest))
     except (InstallError, OSError) as error:
         prefix = "The Skill is installed, but the local example failed. " if result else ""
+        if result.get("example"):
+            prefix = "Installation and self-test passed. The bakery could not open. "
         print(json.dumps({**result, "error": prefix + str(error)}, ensure_ascii=False), file=sys.stderr)
         return 1
     print(json.dumps(result, ensure_ascii=False, indent=2))

@@ -16,7 +16,8 @@ class FirstExampleTests(unittest.TestCase):
         self.scripts = self.root / "安装 scripts"
         self.scripts.mkdir()
         source = Path(__file__).resolve().parents[1] / "prototype"
-        for script in ("try_it.py", "newgit.py", "local.py", "folder_files.py", "version_view.py"):
+        for script in ("try_it.py", "newgit.py", "local.py", "folder_files.py", "version_view.py",
+                       "export_files.py"):
             shutil.copy(source / script, self.scripts)
         self.temp = self.root / "临时 目录"
         self.temp.mkdir()
@@ -80,6 +81,16 @@ LocalVersions._extract = fail_on_backup
         code, report = self.invoke()
         self.assertNotEqual(code, 0)
         self.assertEqual(report["error"], {"code": "example_failed", "message": "Cannot read the backup."})
+
+    def test_self_test_checks_the_content_of_the_export(self):
+        (self.scripts / "export_files.py").write_text(
+            'def export_folder(store, info, task_id, version, folder):\n'
+            '    folder.mkdir()\n'
+            '    (folder / "title.txt").write_text("wrong version")\n'
+            '    return {"destination": str(folder)}\n')
+        code, report = self.invoke()
+        self.assertNotEqual(code, 0)
+        self.assertIn("export", report["error"]["message"])
 
     def test_missing_git_and_failed_git_do_not_report_success_or_leave_files(self):
         code, report = self.invoke(PATH=str(self.root))

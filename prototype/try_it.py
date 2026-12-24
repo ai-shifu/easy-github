@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Try saving, previewing and restoring simulated edits in a temporary folder."""
+"""Try saving, previewing, restoring and exporting a temporary example."""
 
 import json
 import os
@@ -11,6 +11,7 @@ import tempfile
 
 def example(root):
     from local import LocalVersions, find_folder, scan
+    from export_files import export_folder
 
     source = root / "original"
     source.mkdir()
@@ -38,6 +39,10 @@ def example(root):
                                         version_id=restored["backup"]["id"])
     if (Path(recovered["workspace"]) / title.name).read_bytes() != draft.read_bytes():
         raise ValueError("The backup did not match the previous draft.")
+    exported = export_folder(project, info, task["id"], saved["version"]["id"], root / "result")
+    folder = Path(exported["destination"])
+    if list(folder.iterdir()) != [folder / title.name] or (folder / title.name).read_bytes() != b"Welcome\n":
+        raise ValueError("The exported folder did not match the saved version.")
 
     result = {
         "original": title.read_text(encoding="utf-8").rstrip("\n"),

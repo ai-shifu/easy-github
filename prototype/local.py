@@ -156,10 +156,12 @@ class LocalVersions(Prototype):
         work["active_version"] = version["id"]
         return result
 
-    def begin(self, info, fingerprint, title, tool):
+    def begin(self, info, fingerprint, title, tool, *, sample=None):
         self._require(not info.get("work_id"), "wrong_source", "Start from the original folder.")
         work = self._new_work("local", tool, title)
         work["versions"] = []
+        if sample:
+            work["sample"] = sample
         with tempfile.TemporaryDirectory(prefix="easy-start-", dir=self.state.parent) as staging:
             folder = Path(staging)
             report = scan(Path(info["source"]), folder)
@@ -217,36 +219,42 @@ class LocalVersions(Prototype):
                           "invalid_workspace", "The selected folder no longer belongs to this task.")
             yield data, work, root
 
-    def history(self, info, work_id, preview=False, selected=None, language="en"):
-        with self._task(info, work_id) as (_, work, root):
-            with tempfile.TemporaryDirectory(dir=self.state) as scratch:
-                draft = Path(scratch) / "draft"
-                if preview:
-                    draft.mkdir()
-                report = scan(root, draft if preview else None)
-                versions = work["versions"]
-                matches = [v["id"] for v in versions if v["fingerprint"] == report["fingerprint"]]
-                rows = [dict(v) for v in versions] + [dict(id="draft", kind="draft",
-                        label="", created_at="", fingerprint=report["fingerprint"])]
-                result = {"title": work["title"], "work_id": work_id, "workspace": str(root),
-                          "attempt": work["attempt"], "versions": rows, "draft_matches": matches,
-                          "excluded": report["excluded"]}
-                if preview:
-                    pages = []
-                    for index, version in enumerate(versions):
-                        path = Path(scratch) / str(index)
-                        path.mkdir()
-                        self._extract(version, path)
-                        pages.append(dict(version, path=path))
-                    pages.append(dict(rows[-1], path=draft))
-                    file = render_preview(Path(scratch), work["title"], pages, selected or "draft", language)
-                    destination = self.state / (self._id("preview") + ".html")
-                    file.chmod(0o600)
-                    file.rename(destination)
-                    result["preview"] = str(destination)
-                return result
+    def history(self, info, work_id, preview=False, selected=None, language="en", *, attempt=None):
+        with self._task(info, work_id, attempt) as (_, work, root):
+            return self._view(work, root, preview, selected, language)
 
-    def save_or_restore(self, info, work_id, attempt, handoff, *, label="", version_id=None):
+    def _view(self, work, root, preview, selected, language):
+        work_id = work["id"]
+        with tempfile.TemporaryDirectory(dir=self.state) as scratch:
+            draft = Path(scratch) / "draft"
+            if preview:
+                draft.mkdir()
+            report = scan(root, draft if preview else None)
+            versions = work["versions"]
+            matches = [v["id"] for v in versions if v["fingerprint"] == report["fingerprint"]]
+            rows = [dict(v) for v in versions] + [dict(id="draft", kind="draft",
+                    label="", created_at="", fingerprint=report["fingerprint"])]
+            result = {"title": work["title"], "work_id": work_id, "workspace": str(root),
+                      "fingerprint": report["fingerprint"],
+                      "attempt": work["attempt"], "versions": rows, "draft_matches": matches,
+                      "excluded": report["excluded"]}
+            if preview:
+                pages = []
+                for index, version in enumerate(versions):
+                    path = Path(scratch) / str(index)
+                    path.mkdir()
+                    self._extract(version, path)
+                    pages.append(dict(version, path=path))
+                pages.append(dict(rows[-1], path=draft))
+                file = render_preview(Path(scratch), work["title"], pages, selected or "draft", language)
+                destination = self.state / (self._id("preview") + ".html")
+                file.chmod(0o600)
+                file.rename(destination)
+                result["preview"] = str(destination)
+            return result
+
+    def save_or_restore(self, info, work_id, attempt, handoff, *, label="", version_id=None,
+                        language="en"):
         self._require(handoff, "handoff_required", "Stop writing to this draft before saving or restoring.")
         with self._task(info, work_id, attempt) as (data, work, root):
             target = None
@@ -267,14 +275,95 @@ class LocalVersions(Prototype):
                               "version": target, "backup": saved, "previous_workspace": str(root),
                               "excluded": report["excluded"]}
                 self._save(data)
+                # Render the exact draft that was just saved or restored while the lock is held.
+                # A display failure must never cause an already recorded action to be repeated.
+                try:
+                    shown = self._view(work, Path(work["workspace"]), True, None, language)
+                    self._require(shown["fingerprint"] == result["version"]["fingerprint"],
+                                  "draft_changed", "The draft changed while preparing the preview.")
+                    result.update(preview=shown["preview"], fingerprint=shown["fingerprint"])
+                except (OSError, ValueError, PrototypeError) as error:
+                    result["preview_error"] = str(error)
                 return result
+
+
+def bakery(language, tool):
+    """Create an editable sample once. Reopening must not reset the user's work."""
+    library = Path.home().resolve() / "Easy GitHub"
+    source = library / "Bakery"
+    history = library / "Bakery.handoff"
+    conflict = "Keep the existing folder at " + str(source) + ". Choose another project or move it first."
+    if library.is_symlink() or source.is_symlink() or history.is_symlink():
+        raise PrototypeError("sample_conflict", conflict)
+    manager = LocalVersions(history)
+    if os.path.lexists(source) or os.path.lexists(history):
+        if not source.is_dir() or not history.is_dir():
+            raise PrototypeError("sample_conflict", conflict)
+        info = find_folder(source, history)
+        matches = [item for item in info["tasks"] if item.get("sample") == "bakery"]
+        if len(matches) != 1:
+            raise PrototypeError("sample_conflict", conflict)
+        work_id, status = matches[0]["id"], "resumed"
+    else:
+        templates = Path(__file__).resolve().parent / "bakery"
+        page = templates / ("zh-CN/index.html" if language == "zh-CN" else "index.html")
+        if page.resolve() != page:
+            raise PrototypeError("invalid_sample", "The bakery template must be a regular file.")
+        content = page.read_bytes()
+        title = "小麦面包房" if language == "zh-CN" else "Wheat Bakery"
+        library.mkdir(exist_ok=True, mode=0o700)
+        source.mkdir(mode=0o700)
+        index = source / "index.html"
+        try:
+            info = find_folder(source, history)
+            with index.open("xb") as output:
+                output.write(content)
+            selection = scan(source)
+            if selection["files"] != ["index.html"] or index.read_bytes() != content:
+                raise PrototypeError("sample_conflict", conflict)
+            work = manager.begin(info, selection["fingerprint"], title, tool, sample="bakery")
+        except Exception:
+            # Do not touch any existing project, or remove a completed history.
+            if not os.path.lexists(history) and not source.is_symlink():
+                if index.is_file() and not index.is_symlink() and index.read_bytes() == content:
+                    index.unlink()
+                if not any(source.iterdir()):
+                    source.rmdir()
+            raise
+        info = find_folder(source, history)
+        work_id, status = work["id"], "created"
+    result = manager.history(info, work_id, preview=True, language=language)
+    return {**result, "status": status, "source": str(source), "state": str(history)}
+
+
+def run(args):
+    if args.command == "bakery":
+        if args.source or args.state:
+            raise PrototypeError("invalid_sample", "The bakery has its own folder. Omit --source and --state.")
+        return bakery(args.lang, args.tool)
+    info = find_folder(args.source or Path("."), args.state)
+    store = LocalVersions(Path(info["state"]))
+    if args.command == "inspect":
+        return {**info, **scan(Path(info["root"]))}
+    if args.command == "begin":
+        return store.begin(info, args.fingerprint, args.title, args.tool)
+    if args.command in ("history", "preview", "edited"):
+        return store.history(info, args.work, args.command != "history", getattr(args, "version", None),
+                             getattr(args, "lang", "en"), attempt=getattr(args, "attempt", None))
+    if args.command == "export":
+        from export_files import export_folder
+        return export_folder(store, info, args.work, args.version, args.dest,
+                             attempt=args.attempt, fingerprint=args.fingerprint,
+                             handoff=args.handoff, language=args.lang)
+    return store.save_or_restore(info, args.work, args.attempt, args.handoff, language=args.lang,
+                                 label=getattr(args, "label", ""), version_id=getattr(args, "version", None))
 
 
 def main():
     for stream in (sys.stdout, sys.stderr):
         stream.reconfigure(encoding="utf-8")
     parser = JsonArgumentParser(description=__doc__)
-    parser.add_argument("--source", type=Path, default=Path("."))
+    parser.add_argument("--source", type=Path)
     parser.add_argument("--state", type=Path)
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("inspect")
@@ -282,34 +371,28 @@ def main():
     begin.add_argument("--fingerprint", required=True)
     begin.add_argument("--title", required=True)
     begin.add_argument("--tool", required=True)
-    for name in ("history", "preview", "save", "restore"):
+    for name in ("bakery", "history", "preview", "edited", "save", "restore", "export"):
         command = commands.add_parser(name)
-        command.add_argument("--work", required=True)
-        if name == "preview":
+        if name == "bakery":
+            command.add_argument("--tool", default="local")
+        else:
+            command.add_argument("--work", required=True)
+        if name != "history":
             command.add_argument("--lang", choices=["en", "zh-CN"], default="en")
-            command.add_argument("--version")
-        if name in ("save", "restore"):
-            command.add_argument("--attempt", type=int, required=True)
+        if name in ("preview", "restore", "export"):
+            command.add_argument("--version", required=name != "preview")
+        if name in ("edited", "save", "restore", "export"):
+            command.add_argument("--attempt", type=int, required=name != "export")
+        if name in ("save", "restore", "export"):
             command.add_argument("--handoff", action="store_true")
         if name == "save":
             command.add_argument("--label", required=True)
-        if name == "restore":
-            command.add_argument("--version", required=True)
+        if name == "export":
+            command.add_argument("--dest", type=Path)
+            command.add_argument("--fingerprint")
     try:
         args = parser.parse_args()
-        info = find_folder(args.source, args.state)
-        store = LocalVersions(Path(info["state"]))
-        if args.command == "inspect":
-            result = {**info, **scan(Path(info["root"]))}
-        elif args.command == "begin":
-            result = store.begin(info, args.fingerprint, args.title, args.tool)
-        elif args.command in ("history", "preview"):
-            result = store.history(info, args.work, args.command == "preview",
-                                   getattr(args, "version", None), getattr(args, "lang", "en"))
-        else:
-            result = store.save_or_restore(info, args.work, args.attempt, args.handoff,
-                                           label=getattr(args, "label", ""),
-                                           version_id=getattr(args, "version", None))
+        result = run(args)
         print(json.dumps(result, ensure_ascii=False))
         return 0
     except (PrototypeError, OSError, ValueError, KeyError, TypeError) as error:

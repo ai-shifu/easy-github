@@ -15,9 +15,10 @@ import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
 NAME = "easy-github"
-VERSION = "0.2.0"
+VERSION = "0.3.0"
 RUNTIMES = ("newgit.py", "coders.py", "github_live.py", "try_it.py",
-            "folder_files.py", "version_view.py", "local.py")
+            "folder_files.py", "version_view.py", "local.py", "export_files.py",
+            "bakery/index.html", "bakery/zh-CN/index.html")
 STATIC = (
     "SKILL.md", "LICENSE", "agents/openai.yaml", "references/workflow.md",
     "references/local.md", "references/zh-CN/local.md",
@@ -70,7 +71,7 @@ def build(output=None):
     skill, payloads = _payloads()
     for name in [*("scripts/" + name for name in RUNTIMES), "manifest.json"]:
         target = skill / name
-        if target.is_symlink():
+        if target.is_symlink() or target.parent.resolve() != skill.resolve() / Path(name).parent:
             raise ValueError("Refusing symlink runtime destination: " + str(target))
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_bytes(payloads[name])
