@@ -1,7 +1,7 @@
 ---
 name: easy-github
 license: MIT
-description: Use for Git and GitHub tasks, including version control when users simply ask for code changes. Follow project rules, protect local work, split independent changes into atomic PRs, stack dependencies and keep PR titles and descriptions current through review. Examples include 修好这两个问题, 处理审查意见, 撤回上次提交.
+description: Use for Git and GitHub tasks, including version control when users simply ask for code changes. Follow project rules, protect local work, split independent changes into atomic PRs, stack dependencies and follow CI and code review through each revision. Examples include 修好这两个问题, 提交后盯着检查结果, 处理审查意见, 撤回上次提交.
 ---
 
 # Easy GitHub
@@ -35,8 +35,16 @@ With permission, initialize only the intended folder if needed. Check ignore rul
 ## Keep the user's list through review
 
 - Preserve the user's numbering and names. Assign missing numbers in request order and append new items without renumbering. In the conversation, link each item to its verified PR(s), final target and prerequisites. Keep that order even when PR numbers, review order or status differ. On resuming, reconcile the list with live changes. Clarify only ambiguous matches. Keep private request text out of public metadata.
-- When asked to handle feedback, read live unresolved threads, reviews and failing checks for each relevant head. Check claims against current code. Fix valid in-scope issues in the original PR, test and push. Resolve only the matching discussion after verifying the published fix. Explain outdated, incorrect or unrelated suggestions briefly. Leave optional features for a separate request. Never mark feedback resolved just to allow a merge. Ask only about consequential choices. A request to assess feedback alone is read-only.
-- Give a short update in the original order with links when available. Say what changed, what is waiting and why, what was deferred and what needs a decision. Distinguish local work, publication, checks, review and adoption. Do not infer approval from passing tests or promise background monitoring.
+- Report progress in that order, with links. Separate publication, verification, review and adoption. Explain blockers, deferred work and any decision needed.
+
+## Follow each published PR through checks and review
+
+Start automatically when you open or update a PR, or when asked to handle feedback. Respect narrower instructions. A status or assessment request alone stays read-only. Use the host's wait or event tools during the task. Never claim unattended monitoring without a running mechanism.
+
+1. **Observe.** Read the live base and head, PR checks (including the current test merge commit), commit statuses, failure logs, outstanding review requests, submitted reviews, PR comments and every page of `reviewThreads`. Track unanswered requests as pending, even when optional. Reconcile unexpected changes before writing. Check immediately and again after a settling interval (default five minutes after opening or pushing), even if initially green or empty. Keep polling pending work with backoff.
+2. **Fix and repeat.** Check findings against the code. Fix verified, in-scope problems in the same PR, test, commit distinct fixes separately and push. Verify the published changes, refresh the title and description, and resolve only the discussions actually fixed. Restart observation for the new head, including earlier unresolved feedback. Retry transient infrastructure failures when safe. Never weaken checks or dismiss feedback to get a passing result.
+3. **Finish per PR.** Confirm the same version again once activity settles. Report readiness only when all applicable checks and reviews have finished, no actionable failures, change requests or unresolved threads remain, and required results are verified. Disclose missing coverage. Never count cancelled, skipped or unreadable results as passing. Leave the merge decision to the user.
+4. **Escalate only real blockers.** If progress depends on a human decision or response, missing access, unavailable tools or a stalled external service, explain the evidence, what remains open and the smallest next step. Explain disputed or unrelated suggestions without marking them resolved. Keep following other independent PRs. Respect a user stop or a closed PR.
 
 ## Create and maintain each PR
 
