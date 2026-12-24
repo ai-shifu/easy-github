@@ -14,6 +14,10 @@
 
 > What did you fix? Which suggestions did you skip, and why? What's still waiting for approval?
 
+## If nobody has reviewed the code
+
+> Could an AI tool I already use review these changes? Check what it would cost and what it could read before I decide.
+
 ## When you decide what to keep
 
 > Keep the first and third changes. Save the second for later.
