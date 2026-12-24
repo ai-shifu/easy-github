@@ -193,6 +193,14 @@ class TryItInstallerTests(unittest.TestCase):
         self.assertEqual(script.read_text(), changed)
         self.assertFalse(self.codex.exists())
 
+    def test_unsupported_or_unknown_git_version_stops_before_installation(self):
+        git = self.home / "git"
+        for version in ("git version 2.30.9", "unknown"):
+            git.write_text(f"#!/bin/sh\necho '{version}'\n")
+            git.chmod(0o755)
+            self.assertIn("2.31", self.invoke(success=False, PATH=str(self.home))["error"])
+            self.assertFalse(self.codex.exists())
+
     def test_preflight_failure_creates_nothing_and_failed_example_reports_installation(self):
         with patch.dict(os.environ, {"HOME": str(self.home), "CODEX_HOME": ""}):
             for attr, value in (("platform", "win32"), ("version_info", (3, 10))):
@@ -201,7 +209,7 @@ class TryItInstallerTests(unittest.TestCase):
         self.assertIn("Git", self.invoke(success=False, PATH=str(self.home))["error"])
         self.assertFalse(self.codex.exists())
         git = self.home / "git"
-        git.write_text('#!/bin/sh\n[ "$1" = "--version" ] && exit 0\necho "failed fixture" >&2\nexit 1\n')
+        git.write_text('#!/bin/sh\n[ "$1" = "--version" ] && { echo "git version 2.31.0 (Apple Git)"; exit 0; }\necho "failed fixture" >&2\nexit 1\n')
         git.chmod(0o755)
         result = self.invoke(success=False, PATH=str(self.home))
         self.assertEqual(result["status"], "installed")

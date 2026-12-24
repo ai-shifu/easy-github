@@ -10,7 +10,7 @@ If the Skill is already installed, try `$easy-github Show me the example` in Cod
 
 ### Steps for the assistant
 
-1. Identify the current app. Check for macOS or Linux, a working Git, and Python 3.11 or later. If a requirement is missing, explain the one next step in the user's language. Ask before changing system software. No extra coding CLI, `gh`, sign-in or access to the user's project is needed.
+1. Identify the current app. Check for macOS or Linux, Git 2.31 or later, and Python 3.11 or later. If a requirement is missing, explain the one next step in the user's language. Ask before changing system software. No extra coding CLI, `gh`, sign-in or access to the user's project is needed.
 2. Use a fresh temporary checkout of [the public repository](https://github.com/ai-shifu/easy-github) outside the user's projects. Check for an existing Skill first. Preserve custom installations and links. Never install a second copy to get around a mismatch.
 3. In that checkout, run **one** command for the current app. Use a suitable Python interpreter if `python3` is too old.
 
@@ -29,7 +29,7 @@ For Codex, `--try-it` also checks `~/.agents/skills/easy-github`. It can reuse a
 
 | Usage | Requirements |
 |---|---|
-| Local code management | macOS/Linux, Python 3.11 or newer, Git, and a local Git project with at least one commit |
+| Local code management | macOS/Linux, Python 3.11 or newer, Git 2.31 or newer, and a local Git project with at least one commit |
 | Using the Skill in an AI tool | A tool that supports local Skills, such as Codex or Claude Code |
 | Optional external CLI runner | The Codex, Claude Code, or Copilot CLI you want to invoke, already installed and working |
 | GitHub test-repository integration | An authenticated `gh` CLI and a target test repository that meets the adapter's restrictions |

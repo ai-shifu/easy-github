@@ -16,7 +16,7 @@ Keep any existing installation and leave my projects alone.
 
 The example changes a homepage title. The original says `Hello`. You hand off `Welcome` and then change the draft to `Draft`. The first two versions stay intact. The example cleans up its temporary files when it finishes.
 
-You need a Mac or Linux computer with Python 3.11 or later and Git. The assistant checks these requirements first. See the [installation guide](docs/installation.md) for troubleshooting and manual installation.
+You need a Mac or Linux computer with Python 3.11 or later and Git 2.31 or later. The assistant checks these requirements first. See the [installation guide](docs/installation.md) for troubleshooting and manual installation.
 
 ## Try your own project
 

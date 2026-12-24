@@ -132,9 +132,14 @@ def _install_for_example(target, dest):
     if sys.platform not in ("darwin", "linux") or sys.version_info < (3, 11):
         raise InstallError("Use Python 3.11 or later on macOS or Linux, then try again.")
     try:
-        subprocess.run(["git", "--version"], check=True, capture_output=True, timeout=10)
+        git = subprocess.run(["git", "--version"], check=True, capture_output=True, timeout=10)
     except (OSError, subprocess.SubprocessError) as error:
         raise InstallError("Git could not start. Install Git or fix its setup, then try again.") from error
+
+    # Both project discovery and delivery require rev-parse --path-format.
+    version = re.match(rb"git version (\d+)\.(\d+)(?=\.|\s|$)", git.stdout)
+    if not version or tuple(map(int, version.groups())) < (2, 31):
+        raise InstallError("Use Git 2.31 or later, then try again. No files were installed.")
 
     destination = destination_for(target, dest)
     shared = Path.home() / ".agents" / "skills" / NAME

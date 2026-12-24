@@ -15,7 +15,7 @@
 
 你会看到一个改首页标题的小例子。原件是 `Hello`，交出去的是 `Welcome`。后来草稿改成了 `Draft`，前两份依然没变。示例结束后，临时文件会自动清理。
 
-支持 Mac 和 Linux，需要 Python 3.11 或更新版本及 Git。安装助手会先检查环境。遇到问题或想手动安装，见[安装指南](docs/zh-CN/installation.md)。
+支持 Mac 和 Linux，需要 Python 3.11 和 Git 2.31 或各自的更新版本。安装助手会先检查环境。遇到问题或想手动安装，见[安装指南](docs/zh-CN/installation.md)。
 
 ## 用自己的项目试试
 

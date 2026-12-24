@@ -19,7 +19,7 @@ This only looks up the project. A request to look around ends here. `root`, `hea
 
 ## Initialize and resume
 
-Python 3.11+ and Git are required. The state lock currently uses `fcntl`, supporting macOS/Linux. First confirm the user's chosen Git project and its current HEAD. Initialization imports **only the committed HEAD**: it does not include uncommitted changes or fetch remote updates. Do not commit, clean, or overwrite the original workspace just to initialize the state.
+Python 3.11+ and Git 2.31+ are required. The state lock currently uses `fcntl`, supporting macOS/Linux. First confirm the user's chosen Git project and its current HEAD. Initialization imports **only the committed HEAD**: it does not include uncommitted changes or fetch remote updates. Do not commit, clean, or overwrite the original workspace just to initialize the state.
 
 Keep the state directory outside both the source repository and the Skill installation directory. Record its location for a new task. To resume, read the existing `status` instead of initializing again:
 
