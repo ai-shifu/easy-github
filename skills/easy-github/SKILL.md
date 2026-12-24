@@ -1,7 +1,7 @@
 ---
 name: easy-github
 license: MIT
-description: Use for the Git and GitHub steps of code changes in a project, even when the user does not mention Git or PRs. Follow project instructions, split independent fixes into atomic pull requests, stack dependencies and keep titles and descriptions current through review. Also use for Git status, commits, branches, undo and checks. Examples include 修好这两个问题, 处理审查意见, 撤回上次提交.
+description: Use for Git and GitHub tasks, including version control when users simply ask for code changes. Follow project rules, protect local work, split independent changes into atomic PRs, stack dependencies and keep PR titles and descriptions current through review. Examples include 修好这两个问题, 处理审查意见, 撤回上次提交.
 ---
 
 # Easy GitHub
@@ -76,12 +76,13 @@ Only with explicit permission, save the agreed edits locally. For edits to exist
 
 The incoming version can change the same files. Proceed only if restoring the verified edits to HEAD is safe and removes the entire overlap. Stop if anything changed since saving or another collision would remain. Restore just those files in the index and working tree to their original HEAD. Repeat all safety checks before switching or updating. Never sweep in untracked or ignored files, upload, auto-apply or drop the save. Tell the user how to find it by name, including if the update stalls. If preservation is uncertain, leave the work in place.
 
-## Git in the current project
+## Everyday Git safeguards
 
-- **Look first.** Use the intended folder and project rules. Check the repository root, branch and relevant changes, including staged, unstaged and untracked files. Answer status, history and comparison questions read-only, using the host's diff view. A clean working tree alone says nothing about upload status.
-- **Save locally.** Follow the project's branch policy. Only commit the requested changes. Review the actual staged content and exclude credentials, generated clutter and unrelated work. Preserve others' staging and edits. If changes overlap and cannot be separated safely, ask which to include. Verify the commit and remaining changes. Saving locally grants no permission to push.
-- **Undo or switch.** Identify the precise commit, files or branch and check for work that could be lost. If the user means the assistant's last edit, use its own undo capabilities. Never assume the last edit equals the last commit. Prefer a revert commit for shared history. Preserve unrelated and uncommitted changes. Stop for ambiguous targets, conflicts or possible loss. Never silently reset, clean, force-push or rewrite history.
-- **Update.** Check the remote and upstream before syncing. Fast-forward only when safe. Use the unfinished edits choices above for local collisions. If histories diverge, preserve both sides and explain the choice. Verify the result after a write.
+Verify uploads against the remote. Before writing, check the repository and branch, including staged, unstaged and untracked changes. Stop on ambiguity, conflicts or risk of loss. Verify the result and remaining edits.
+
+- Commit only requested changes. Exclude secrets and generated clutter. Preserve unrelated edits and staging. Ask if you can't safely separate changes. Saving locally never authorizes a push.
+- Use the host to undo a specific edit. Never assume it matches the last commit. Prefer reverting shared commits. Never silently reset, clean, force-push or rewrite history.
+- [Protect local edits](#finish-in-the-original-project) when switching or syncing. Only fast-forward from a verified upstream. On divergence, preserve both histories and explain the options.
 
 ## Existing Easy GitHub records
 
