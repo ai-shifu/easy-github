@@ -1,93 +1,101 @@
-# 安装 Easy GitHub
+# 安装或更新 Easy GitHub
 
 [English](../installation.md) | [简体中文](installation.md)
 
-Easy GitHub v0.1.3 是包含操作说明和 Python 运行脚本的自包含 Skill。安装 Skill 不会自动安装、登录或升级编程工具，也不会自动连接 GitHub 仓库。
+在电脑上打开 **Codex** 或 **Claude Code**，发下面这一条消息。你不用打开自己的项目、登录 GitHub 或敲命令。
 
-## 环境要求
+```text
+请从 https://github.com/ai-shifu/easy-github 给当前助手安装或更新 Easy GitHub 0.2.0，若首页还是旧版就用 feat/beginner-onboarding。
+按安装指南运行示例，确认当前助手能识别它。保留我的修改，别动我的项目。
+```
 
-| 使用方式 | 需要什么 |
-|---|---|
-| 本地代码管理 | macOS/Linux、Python 3.11 或更新版本、Git，以及已有提交的本地 Git 项目 |
-| 在 AI 工具中使用 Skill | 支持本地 Skill 的工具，例如 Codex 或 Claude Code |
-| 可选的外部 CLI runner | 你要调用的 Codex、Claude Code 或 Copilot CLI 已安装且能正常使用 |
-| GitHub 测试仓库集成 | 已登录的 `gh`，以及符合限制的目标测试仓库 |
+助手会先检查你的 Mac 或 Linux 电脑，再告诉你装了哪个版本、示例有没有通过、当前助手能不能找到 Easy GitHub。
 
-当前程序使用 `fcntl` 进行状态锁定，不支持原生 Windows。无需额外安装 Python 运行依赖。CI 测试 Python 3.11 和 3.13。请使用 UTF-8 终端和区域设置（locale），确保非 ASCII 路径和参数正确传递。
+示例从临时文件夹里的一个标题开始。原件始终是 `Hello`。示例把 `Welcome` 留一版，再把草稿改成 `Draft`，检查本地预览，分别试着恢复这两版。结束后自动清理临时文件。整个过程只在电脑里模拟修改，不调用 AI 模型，也不访问 GitHub。
 
-## 从仓库安装
+**如果助手还没找到 Easy GitHub**，刷新技能列表或新开一个对话。在 Codex 里发 `$easy-github 带我试一次示例`，在 Claude Code 里发 `/easy-github 带我试一次示例`。
 
-克隆默认的 `main` 分支：
+## 用自己的文件夹试试
+
+先在编辑器里保存文件，再打开你想试的那个文件夹。普通文件夹就行，没用过 Git 也可以。试着对助手说下面这句话。
+
+> 先告诉我会复制哪些文件、跳过哪些。帮我在副本里试着改一下首页大标题，保留原件，给我看本地预览。
+
+Easy GitHub 从磁盘上已保存的文件开始。复制前先看清单。它会跳过常见的密钥文件、设置为忽略的文件、缓存和链接，其他私人文件仍有可能被选中。本地预览可以对比文字和静态网页。回到对话里，可以请助手留一版，或恢复之前的版本并保留当前草稿。
+
+把原文件夹和历史目录留在原处。比如单独的 `面包房` 文件夹，旁边会多出一个 `面包房.handoff`。下次开新对话，重新打开原文件夹就能接着做。如果指定过别的历史目录，记得告诉助手。[跟着面包房的例子试一遍](examples.md)。
+
+## 给安装助手的操作步骤
+
+1. 识别当前应用，检查是否已有安装。确认系统为 macOS 或 Linux，有 Git 2.31+ 和 Python 3.11+。若 `python3` 太旧，优先使用已安装的合适版本。缺少依赖时，用用户的语言说明下一步。更改系统软件前先征得同意。示例无需其他编程工具、`gh`、登录或访问用户项目。
+2. 将[公开仓库](https://github.com/ai-shifu/easy-github)下载到用户项目之外的新临时目录。查看 `skills/easy-github/manifest.json`。若 `main` 为 0.2.0 或更新版本，优先用它。等待合并期间，仅当 `main` 版本更旧时才用 `feat/beginner-onboarding`。核对所选版本，按该版本的安装指南操作。如果两处都没有 0.2.0 或更新版本，停下并说明情况。
+3. 在临时仓库根目录，按当前应用**只运行一条**对应命令。
+
+   | 应用 | 安装或更新并运行示例 |
+   |---|---|
+   | Codex | `python3 scripts/install_skill.py --target codex --try-it` |
+   | Claude Code | `python3 scripts/install_skill.py --target claude --try-it` |
+
+4. 用用户的语言分别说明三项结果。
+
+   | 检查项 | 怎么判断成功 |
+   |---|---|
+   | 文件 | `installed`、`upgraded` 或 `unchanged`。告诉用户版本和路径。 |
+   | 本地示例 | `example.status=passed`。展示原件、留存版（`delivered`）和草稿。没有发给其他人。 |
+   | 当前应用 | 查看当前会话的可用技能，或核实一次实际调用。无法确认时如实说明，给出上方刷新或新开对话的步骤及对应试用语句。 |
+
+   `host_discovery=codex_cli_verified` 只说明新启动的 Codex 命令行工具找到了技能。当前会话是否已加载，还需单独确认。没有该工具、使用 Claude Code 或自定义 `--dest`、探测未能确认时，结果为 `unverified`。
+
+5. 只清理自己创建的临时仓库。保留已有链接、自定义文件和安装器提示需要检查的目录。
+
+## 手动安装
+
+### 环境要求
+
+本地版本功能需要 macOS 或 Linux、Python 3.11+ 和 Git 2.31+。程序使用 `fcntl` 加锁，不支持原生 Windows。无需额外安装 Python 包。请使用 UTF-8 终端和区域设置。
+
+团队交接从已有提交的 Git 项目开始。可选的外部工具调用需要可用的 Codex、Claude Code 或 Copilot 命令行工具。单独启用 GitHub 集成时，需要已登录的 `gh` 和符合限制的测试仓库。
+
+### 从仓库安装
+
+在项目之外的新目录里，先检查 `main` 上的版本。
 
 ```bash
 git clone https://github.com/ai-shifu/easy-github.git
 cd easy-github
+python3 -c 'import json; print(json.load(open("skills/easy-github/manifest.json"))["version"])'
 ```
 
-### Codex
+仅当版本低于 0.2.0 时，才在这份新下载的仓库中运行 `git switch feat/beginner-onboarding`，再查一次版本。确认是 0.2.0 或更新版本后，运行上表中对应的安装命令。
+
+- **Codex** 默认安装到 `~/.codex/skills/easy-github/`。如已配置 `CODEX_HOME`，则使用 `$CODEX_HOME/skills/easy-github/`。加上 `--try-it` 时也会检查 `~/.agents/skills/easy-github/`，优先沿用已有的共享安装。
+- **Claude Code** 使用 `~/.claude/skills/easy-github/`。详见 [Claude Code 官方说明](https://code.claude.com/docs/en/skills)。
+- **其他工具** 先确认它支持的技能目录和调用方式。指定最终安装目录的绝对路径，末尾包含 `easy-github`。
 
 ```bash
-python3 scripts/install_skill.py --target codex
+python3 scripts/install_skill.py --dest /absolute/path/to/skills/easy-github --try-it
 ```
 
-默认安装到 `~/.codex/skills/easy-github/`；若配置了 `CODEX_HOME`，使用其 `skills/easy-github/` 目录。安装器会输出实际路径。
+加上 `--try-it` 时，内容完全相同就直接复用，包括指向相同内容的软链接。安装器会核对官方清单和所有文件，只自动升级可识别、未经修改的 0.1.2、0.1.3 和 0.1.4 安装目录。不会通过技能软链接升级。省略 `--try-it` 只会在指定位置安装或核对文件，跳过共享位置检测、升级和示例。
 
-在 Codex 中使用 `$easy-github`：
+### 从压缩包安装
 
-```text
-用 $easy-github 查看这个项目的代码协作状态，先不要修改业务代码。
-```
+[dist/easy-github.skill](../../dist/easy-github.skill) 是 ZIP 压缩包。如有需要，可将副本改名为 `.zip`。把完整的 `easy-github/` 文件夹解压到技能目录中空闲的位置。检查其中是否有 `SKILL.md`、`scripts/`、`references/`、`manifest.json` 和 `LICENSE`。项目历史、日志和凭据都应放在安装目录之外。
 
-### Claude Code
+无论用哪种方式安装，都可以在已安装的 `easy-github/` 目录里单独运行示例。
 
 ```bash
-python3 scripts/install_skill.py --target claude
+python3 scripts/try_it.py
 ```
 
-安装位置为 `~/.claude/skills/easy-github/`。在 Claude Code 中使用：
+成功时会看到 `"status": "passed"`、`Hello`、`Welcome` 和 `Draft`。应用能否识别技能，仍需按上文单独核实。
 
-```text
-/easy-github 帮我为这项改动准备独立工作目录。
-```
+## 安装遇到问题
 
-Claude Code 的 Skill 位置和调用方式见[官方说明](https://code.claude.com/docs/en/skills)。Skill 可在 Claude Code 内直接管理工作；可选 runner 的认证和可用性仍取决于你的本机环境。
-
-### 自定义目录
-
-`--dest` 指定最终的 Skill 文件夹，不是其父目录：
-
-```bash
-python3 scripts/install_skill.py --dest /absolute/path/to/skills/easy-github
-```
-
-使用支持 Skill 的其他工具时，先确认该工具的安装目录和调用方式。支持通过 runner 启动某款编程 CLI，不代表已经为该工具安装了原生 Skill。
-
-安装器会校验包内文件。若目标已是完全相同的安装，则不改动；若已有内容不同，则停止，避免覆盖你的修改。升级前可先备份或移走旧安装，再安装新版本。业务状态和工作目录应放在安装目录之外，不能一起覆盖或迁移。
-
-## 从安装包手动安装
-
-仓库提供 [dist/easy-github.skill](../../dist/easy-github.skill)。它是 ZIP 文件，内部只有一个 `easy-github/` 顶层文件夹。
-
-1. 下载并解压安装包；如解压软件不识别扩展名，可先将副本改名为 `.zip`。
-2. 将整个 `easy-github/` 文件夹复制到目标工具的 Skills 目录。
-3. 确认目录内存在 `SKILL.md`、`scripts/`、`references/`、`manifest.json` 和 `LICENSE`。
-
-不要只复制 `SKILL.md`，也不要把已有项目的状态库、日志或凭据放进 Skill 目录。
-
-## 核验安装
-
-在安装器报告的 Skill 目录中，运行以下命令确认脚本可启动：
-
-```bash
-python3 scripts/newgit.py --help
-python3 scripts/coders.py --help
-python3 scripts/github_live.py --help
-```
-
-这些命令只显示帮助，不初始化项目或操作 GitHub。若工具尚未列出新 Skill，可重新打开会话，或先按该工具支持的方式直接加载安装目录中的 `SKILL.md`。
-
-开始实际工作时，告诉 AI 源项目在哪里，以及已有状态目录的位置。初始化只读取源项目已提交的 HEAD；继续工作应复用原状态目录。详细约定见[本地工作流](../../skills/easy-github/references/zh-CN/workflow.md)。
+- **多份安装、链接失效或文件内容不同**。先保留原状，请助手列出路径和差异，再决定保留哪份。不要另装一份来绕过问题。
+- **无法自动升级**。当前系统或文件系统可能不支持安全交换目录。保留现有安装，检查后再决定怎么处理。
+- **示例失败或安装中断**。先查看安装器报告的路径。首次安装的文件可能还在。若升级失败，检查安装器是否已恢复上一版。出现两个路径或 `previous_path` 时，先检查两处内容，暂时别删。解决报错后再试同一条命令。
 
 ## 卸载
 
-确认不再需要该安装后，删除安装器报告的 `easy-github/` 文件夹即可。不要删除业务状态目录或其中的工作空间；卸载 Skill 不代表这些改动已经被接受或备份。
+只删除安装器报告的 `easy-github/` 安装目录。如果是软链接，只删除链接本身。请保留原项目、历史目录和草稿。[进一步了解本地工作流](../../skills/easy-github/references/zh-CN/local.md)。

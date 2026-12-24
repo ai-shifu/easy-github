@@ -1,4 +1,4 @@
 interface:
   display_name: "Easy GitHub"
-  short_description: "Manage AI code handoffs and GitHub reviews naturally"
-  default_prompt: "Use $easy-github to manage this project's AI changes, preparing isolated workspaces, deliveries, and review materials."
+  short_description: "Preview edits, save versions and restore an earlier draft"
+  default_prompt: "Use $easy-github to show me how to save and restore a version in a temporary folder. Leave my own files alone."

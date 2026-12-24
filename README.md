@@ -2,98 +2,52 @@
 
 [English](README.md) | [简体中文](README.zh-CN.md)
 
-**Manage code collaboration in natural language, so people can focus on direction and review.**
+**Let AI edit a copy. Keep the versions you like and go back whenever you want.** Open a folder and tell your assistant what to try. Your originals stay in place. You can do all of this locally without a GitHub account.
 
-A friendlier GitHub workflow for humans and AI coding tools.
+## Try it for the first time
 
-Easy GitHub is a Skill for teams working with multiple people and AI coding tools. Your chosen coding tools write the code. Easy GitHub prepares isolated workspaces, freezes deliveries, assembles review materials, and hands context back to those tools when changes need revisions before they can work together.
-
-**Current version: 0.1.3, prototype.** The local workflow works with local Git projects. GitHub writes are currently limited to private `newgit-integration-*` test repositories. Easy GitHub never proactively merges into `main` or treats an AI review as human approval.
-
-## Quick installation
-
-You need macOS or Linux, Python 3.11 or newer, and Git. Use a UTF-8 terminal and locale for non-ASCII paths and arguments. Clone the repository's default `main` branch:
-
-```bash
-git clone https://github.com/ai-shifu/easy-github.git
-cd easy-github
-python3 scripts/install_skill.py --target codex
-```
-
-Then invoke the Skill in Codex:
+Open **Codex** or **Claude Code** and send this message.
 
 ```text
-Use $easy-github to prepare an isolated workspace for this task. I'll use Codex to write the code.
+Install or update Easy GitHub 0.2.0 in this assistant from https://github.com/ai-shifu/easy-github.
+If the home page still shows an older version, use feat/beginner-onboarding.
+Follow the installation guide, run the example and check that it works.
+Keep my customizations and leave my projects alone.
 ```
 
-Claude Code users can install with `--target claude` and invoke `/easy-github`. The installer refuses to overwrite an existing Skill with different contents. Reinstalling identical contents does not rewrite files.
+The assistant will use a temporary file. The original says `Hello`, the saved version says `Welcome`, and a later draft says `Draft`. Even after restoring `Welcome`, you can still get `Draft` back. If your assistant cannot see the skill yet, follow its instructions to open a new chat.
 
-The [installation guide](docs/installation.md) covers custom directories, archive installation, and verification.
+Works on Mac and Linux. Your assistant checks for Python 3.11+ and Git 2.31+. See the [installation guide](docs/installation.md) for help.
 
-## How to use it
+## Try your own files
 
-Describe what you want to do in your preferred language:
+Save your files in the editor, then open the **ordinary project folder** in your assistant. For a bakery website, send the following message in Codex. In Claude Code, replace the first word with `/easy-github`.
 
 ```text
-Use $easy-github to hand off these changes and prepare them for a colleague to review.
-
-Use $easy-github to check whether these two deliveries can work together.
-Neither has been accepted yet. If revisions are needed, prepare a new workspace and keep the old versions.
-
-Use $easy-github to send this version to the specified test repository for review. Do not merge it yet.
+$easy-github Change the homepage heading to “Welcome” in a copy. Show me a preview and keep the original.
 ```
 
-The Skill keeps Git / GitHub versions, diffs, and PR links visible so you can understand the current state. You do not need to arrange branches manually or memorize commit commands first.
+Open the preview and click **Original** and **Draft** to compare. Then try these messages one at a time.
 
-See the [usage examples](docs/examples.md) for a complete walkthrough.
+1. “I like this. Save a version called ‘Welcome’.”
+2. “Try ‘Fresh bread is ready’ as a draft.”
+3. “Show my saved versions and my current draft.”
+4. “Restore the Welcome version.”
 
-## What it can do today
+The assistant saves “Fresh bread is ready” before restoring. Even in a new chat, reopen the original folder and ask “Where did we leave off with the homepage?” [Follow the bakery walkthrough](docs/examples.md)
 
-| Capability | Current behavior |
-|---|---|
-| Isolated work | Prepare a separate workspace for each task and coding tool |
-| Frozen deliveries | Save an immutable delivery after external tools stop writing |
-| Combination checks and conflict context | Check two deliveries, preserve old workspaces, and prepare a new revision workspace and context for an external AI tool |
-| Review and check records | Bind diffs, checks, and reviews to a specific version |
-| Optional tool invocation | Run an installed, authenticated Codex, Claude Code, or GitHub Copilot CLI |
-| Test-repository PRs | Publish frozen deliveries, create or update PRs, and post AI `COMMENT` reviews bound to a version |
+## Where are my files?
 
-See [SKILL.md](skills/easy-github/SKILL.md) for responsibilities, commands, and integration details.
+- Each new copy starts with the files **saved on your computer**. The assistant reports omissions such as common key files, logs, caches and ignored files. Preview supports static HTML and text. Test a running website separately.
+- Versions live alongside the original. For example, keep both `Bakery` and its new neighbor `Bakery.handoff`. The latter holds copies, history and previews. Keep these private. Restoring opens a fresh draft while leaving your original files and live website alone.
 
-## Current limits
+<details>
+<summary>Teamwork and development</summary>
 
-- **The state repository is a separate copy.** Initialization imports only the source project's committed HEAD. It does not subsequently synchronize with the source project or a remote. Uncommitted changes do not automatically enter new workspaces.
-- **Local acceptance updates only the state repository.** It does not update the source project or GitHub. A combination preview cannot be accepted directly.
-- **The GitHub adapter is experimental.** It only targets private `newgit-integration-*` repositories on `github.com`, with an existing target baseline. It does not create repositories or provide merge or `APPROVE` operations. Easy GitHub itself is a public, open-source project.
-- **People still make the decisions.** `ready` means ready for review. Passing CI, AI recommendations, and human approval are different states. Local participant names are labels, not authenticated identities.
-- **There is no full product interface yet.** There is no GUI, background autosave, automatic remote synchronization, or full multi-user permission system. State directories contain machine-specific paths and cannot be relocated with the Skill.
+This is a prototype, v0.2.0. Your coding tool makes the edits. Easy GitHub keeps versions, finds tasks and prepares handoffs. GitHub writes are limited to private `newgit-integration-*` test repositories. The Skill can create and update PRs and post AI review comments. It cannot merge, approve on someone's behalf or authenticate local participants.
 
-The tool allowlist is not an operating-system sandbox. See [coding tool integration](skills/easy-github/references/coders.md) for external tool permissions and what is actually checked.
+[Skill instructions](skills/easy-github/SKILL.md) · [Coding tools and permissions](skills/easy-github/references/coders.md) · [Development and tests](CONTRIBUTING.md)
 
-## Development and verification
+</details>
 
-The Python runtime uses only the standard library. Run the local tests:
-
-```bash
-python3 -m unittest discover -s tests -v
-```
-
-The local demo uses simulated participants and temporary Git repositories. It does not call real models or GitHub:
-
-```bash
-python3 scripts/run_demo.py
-```
-
-After changing runtime sources in `prototype/`, regenerate the Skill's script copies and archive:
-
-```bash
-python3 scripts/package_skill.py
-```
-
-Do not maintain separate implementations in `prototype/` and the Skill's runtime scripts. The generated `manifest.json` records hashes of packaged files. Packaging excludes runtime state, credentials, and machine-local logs.
-
-See the [contribution guide](CONTRIBUTING.md) for the review workflow and language conventions.
-
-## License
-
-[MIT](LICENSE). The Skill archive includes the license and may be used, modified, and distributed under its terms.
+[MIT license](LICENSE)

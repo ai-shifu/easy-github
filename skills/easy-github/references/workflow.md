@@ -2,11 +2,26 @@
 
 English | [简体中文](zh-CN/workflow.md) · [Skill instructions](../SKILL.md)
 
+Use this only for explicit team handoffs and reviews. For a copy of the current files, personal saves, preview or recovery, follow [local versions](local.md). Keep local tasks separate from team deliveries. If the existing store was created for personal use, choose a separate team state directory for a committed baseline.
+
 Below, `<skill-directory>` is the installation directory containing `SKILL.md`. Call its `scripts/` using absolute paths so commands do not depend on the current working directory. Use IDs, attempts, SHAs, and workspace paths returned by the program. Commands return JSON; a nonzero exit code means the operation did not complete.
+
+## Find the project first
+
+```bash
+python3 "<skill-directory>/scripts/newgit.py" locate --source "<open-folder>"
+```
+
+This only looks up the project. A request to look around ends here. `root`, `head` and `has_changes` describe the open checkout. If a custom state path is already known, pass `--state "<state-directory>"` before `locate`. The default is a sibling `<project>.handoff`. The tool does not search the computer for custom locations.
+
+- `new` suggests a path without creating anything. If the user wants to start, use the returned `source` and `state` to initialize once and run `start`. If they expected earlier work, find its location first. Never initialize just to answer a question.
+- `existing` lists `tasks`. From a task folder the list contains only the open task, identified by `work_id`, even with a custom state path. If `delivered_attempt` differs from `attempt`, the last delivery belongs to an older draft. Before editing or delivering, run `--state "<state-directory>" locate --source "<workspace>"` and require that `work_id` matches the chosen task. Check its latest attempt via `status`. Never silently replace a missing workspace.
+- When starting from the source, `has_changes` flags uncommitted work that will be left out. On an existing project, `source_changed` means the source HEAD moved since setup. Explain the difference and resolve any uncertainty about which version to use before starting. Changes inside an open task are its draft.
+- For a missing project or a folder with no commit, offer the temporary example or ask the user to open an existing project. Do not initialize Git for them unasked. On ambiguous or invalid state, leave the files alone and identify the right project or task first.
 
 ## Initialize and resume
 
-Python 3.11+ and Git are required. The state lock currently uses `fcntl`, supporting macOS/Linux. First confirm the user's chosen Git project and its current HEAD. Initialization imports **only the committed HEAD**: it does not include uncommitted changes or fetch remote updates. Do not commit, clean, or overwrite the original workspace just to initialize the state.
+Python 3.11+ and Git 2.31+ are required. The state lock currently uses `fcntl`, supporting macOS/Linux. First confirm the user's chosen Git project and its current HEAD. Initialization imports **only the committed HEAD**: it does not include uncommitted changes or fetch remote updates. Do not commit, clean, or overwrite the original workspace just to initialize the state.
 
 Keep the state directory outside both the source repository and the Skill installation directory. Record its location for a new task. To resume, read the existing `status` instead of initializing again:
 

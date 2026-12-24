@@ -6,27 +6,68 @@ These examples describe intended actions and expected workflows. They do not cla
 
 Easy GitHub manages versions and handoffs. Your chosen coding tool still writes the application code. Final reports should distinguish actual results, AI recommendations, and human decisions.
 
-## Start a task on your own
+## Try a new heading on a bakery homepage
 
-In a local project with a committed version, request a workspace:
+### Start with the files on your computer
 
-```text
-Use $easy-github to prepare an isolated workspace for adding coupons to checkout.
-I'll use my current coding tool to write the code. First tell me the workspace path and starting version.
-```
-
-The Skill checks the current project and any existing state. On first use, it imports only the committed HEAD, creates a state repository outside the source project, and prepares an isolated workspace. Existing uncommitted changes do not automatically enter the new workspace. It will not commit or clean up the source project without authorization to make that happen.
-
-Complete the application changes and checks in the returned workspace. Confirm that tools using that directory have stopped writing, then say:
+In Codex or Claude Code, open the **Bakery** folder containing your homepage, `index.html`. An ordinary folder works. In this example the page heading reads “Wheat Bakery”. You just changed the opening time from 8 AM to 9 AM. Save that edit in your editor first.
 
 ```text
-Use $easy-github to hand off these changes. The coding tool has stopped writing.
-Summarize the actual changes, checks that ran, and decisions I need to make. Do not accept the delivery yet.
+$easy-github Check this folder and tell me what you'll copy and skip.
+Make sure the homepage says 9 AM. Leave the original alone and keep everything local.
 ```
 
-The program freezes a delivery and prepares review materials. Checks must correspond to the exact candidate under review. A coding tool saying it has finished does not mean all verification has passed.
+Check that `index.html` is included and that the assistant found 9 AM. If it still sees 8 AM, check which folder you opened and whether you saved the file. Ask it to check again before starting.
+
+```text
+Start a local copy called “Bakery heading”. In the copy, change the large heading
+on the page to “Welcome”. Keep the browser tab title and opening time.
+Show me the preview.
+```
+
+Your coding tool edits the draft. Easy GitHub keeps the starting files as version 1. Open the local preview the assistant gives you and select `index.html`. Switch between the original and the draft. Both should show 9 AM.
+
+### Save a version and keep experimenting
+
+Once the editor has finished writing, send these messages one at a time. Wait for the save to finish before making the next change.
+
+```text
+Save this draft locally as “Welcome”. Don't send it to anyone.
+```
+
+```text
+Now try “Fresh bread is ready” as the heading. Leave that as a draft.
+```
+
+Keep the original folder and the history folder the assistant identifies. For a standalone folder called `Bakery`, the default is `Bakery.handoff` beside it. Leave both in place. Saving a version here does not publish the site or send anything for review.
+
+### Find it in a new chat and restore it
+
+Reopen the original **Bakery** folder in your coding tool. Start a new chat and ask for the task by name.
+
+```text
+$easy-github Find “Bakery heading” and show me the saved versions and current draft.
+```
+
+| Preview entry | Heading |
+|---|---|
+| 1 · Original | Wheat Bakery |
+| 2 · Saved | Welcome |
+| 3 · Draft | Fresh bread is ready |
+
+The preview is a read-only snapshot. You can switch versions and files there. It shows static HTML and text, with scripts and external resources disabled. Images, binary files and large files may appear by name only. Ask for a fresh preview after editing.
+
+Once all tools have stopped editing the draft, **return to the chat** and tell the assistant which version you want.
+
+```text
+Restore version 2, “Welcome”. Keep my current draft and show me the result.
+```
+
+Easy GitHub first saves “Fresh bread is ready” as a **Before restore** backup. It creates a new working copy of “Welcome” and keeps the old copy. Your original still says “Wheat Bakery”. To switch back, ask the assistant to **restore the “Fresh bread is ready” backup**. Continue editing in the new folder the assistant reports.
 
 ## Two people, two tools, one feature
+
+This separate example uses the team handoff workflow. Ask explicitly for team workspaces and deliveries. Team initialization starts from a committed Git version. Your local bakery saves stay private and do not become team deliveries automatically.
 
 Suppose the original membership price is CNY 99:
 

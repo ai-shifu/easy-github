@@ -1,31 +1,32 @@
 ---
 name: easy-github
 license: MIT
-description: Manage code handoffs across people and AI coding tools using natural language. Use for starting isolated work, freezing deliveries, checking whether changes combine, preparing conflict repair and review, or publishing test PRs. Business coding stays with the user's chosen tool; GitHub writes currently support private test repositories only.
+description: Try edits in a copy of any local project folder, save versions, preview results and restore an earlier draft. Use for requests like 保留原件, 留一版, 看看上次的修改 or 恢复上一版, and for explicit team handoffs, reviews and test PRs. Business coding stays with the user's tool. GitHub writes support private test repositories only.
 ---
 
 # Easy GitHub
 
 English | [简体中文](references/zh-CN/skill.md)
 
-Make GitHub easier to use: AI tools deliver changes, people review outcomes, and the program maintains versions and handoff records. Build on Git and GitHub while keeping the user's choice of coding tool.
+Speak the user's language. Preserve machine identifiers, paths, commands and user content exactly. Use ordinary words for results. Keep technical details and IDs out of the way unless requested. English is the maintained source. Follow the linked translation when useful.
 
-Communicate in the user's language. English is the maintained source for these instructions, not a required conversation language. Preserve commands, status fields, IDs, paths, and user content as supplied; do not translate machine identifiers. Read the relevant reference only when its workflow is needed. Simplified Chinese translations are linked from each reference.
+Resolve scripts from the **directory containing this SKILL.md** and call them by absolute path. Keep state, drafts and evidence outside the installation. Requirements are macOS or Linux, Python 3.11+, Git 2.31+ and a UTF-8 locale. Explain a missing prerequisite without silently installing other software.
 
-## Identify the work
+## First conversation
 
-Use the current context to identify the source repository, existing state directory, participants, and requested operation. Prefer continuing existing work. When there is enough information, act without requiring the user to learn branches, commits, or PR commands.
+- For a bare invocation, “try it” or “show me how”, run `python3 "<skill-directory>/scripts/try_it.py"`. Only report success on exit zero with `status=passed`. Explain the simulated edits in a temporary folder. The original stayed `Hello`, the saved version (`delivered`) restored to `Welcome` and the backup restored to `Draft`. No user project, GitHub account or extra AI was needed. The example cleaned up. Offer one next message such as “Try a new homepage heading in a copy.”
+- For a concrete task, skip the demo. Use the current folder and coding tool. Read [local versions](references/local.md) and run `inspect`. Use an existing task when the user wants to continue. A new task starts from files on disk, including changes the user saved without committing. Never require Git setup in the original folder.
+- For “save a version”, “show me” or “go back”, use local `save`, `preview` or `restore`. Give a clickable local preview. Before restoring, identify the exact saved version by name or position in this task. Report where the earlier draft was kept and verify the new draft. A personal save stays on this computer.
+- Ask only for missing information. Reuse the task title, tool, latest attempt and paths the manager can find. Let the coding tool edit only the returned workspace. Do not make the user move files, open a terminal or repeat their request elsewhere.
 
-This Skill includes its runtime scripts. Resolve the Skill root from **the directory containing this SKILL.md**, and invoke `scripts/` with absolute paths; the development repository is not required. Keep runtime state, workspaces, and evidence outside the installation directory. Requirements are Python 3.11+, Git, and macOS/Linux with a UTF-8 terminal/locale for non-ASCII paths and arguments; native coding CLIs and GitHub are optional integrations.
+## Explicit team handoffs
 
-For first use or command details, read the [local workflow](references/workflow.md). Inspect the source HEAD, uncommitted changes, and existing state before initializing. Initialization imports only committed HEAD. Keep state outside the source repository, for example in a sibling `<project>.handoff` directory. Verify an existing directory's ownership before reusing it; do not recreate or overwrite it. The state store has its own team version and does not automatically follow the source repository or a remote.
-
-## Follow the user's intent
+For team work, read the [team workflow](references/workflow.md) and run `newgit.py locate` first. Keep committed team baselines separate from personal copies. Never treat a local save as a request to send, approve or publish anything.
 
 | User intent | Management action |
 |---|---|
-| “Start this task” | `start`; hand the returned isolated directory to the chosen coding tool |
-| “These changes are done” | Confirm external writers have stopped, then `submit` to freeze a delivery |
+| “Start a team task” | `start`; hand the returned isolated directory to the chosen coding tool |
+| “Deliver these changes for review” | Confirm external writers have stopped, then `submit` to freeze a delivery |
 | “Show the changes and whether they work together” | `review`; present behavior changes, checks, and decisions needed |
 | “Try these together before either is accepted” | `review --onto-delivery`; produce a combination preview only |
 | “Handle this conflict” | `update`; give the new directory and conflict context to the external AI, then deliver and review the repair |
@@ -48,6 +49,6 @@ If the user is already coding in a tool, hand over the directory returned by the
 
 Use clear states such as “in progress,” “delivered,” “needs changes,” “ready for review,” and “accepted at the specified destination,” translated into the user's language. Lead with behavior changes and decisions needed, then provide relevant diffs, check evidence, and PR links. Distinguish program facts, AI suggestions, and human decisions.
 
-Read back `status` after an operation. After remote operations, also read back the PR, head/base, and review records. Report PR creation, CI success, AI review, and human approval separately. If a conflict or tool failure stops progress, explain which work is preserved and what input is needed next.
+Read back `history` after local changes and `status` after team changes. A demo or a read-only lookup needs no further action. After remote operations, also read back the PR, head/base, and review records. Report PR creation, CI success, AI review, and human approval separately. If a conflict or tool failure stops progress, explain which work is preserved and what input is needed next.
 
-This package is a prototype. The local workflow supports local Git repositories; the GitHub adapter supports only private `newgit-integration-*` test repositories on `github.com`, not arbitrary production repositories. There is no GUI, automatic remote synchronization, or production identity/permission system. Skill files are portable; existing state directories contain absolute paths and worktree associations and must not be bundled or moved with the Skill.
+This prototype supports personal copies of ordinary folders and team workflows based on local Git repositories. The GitHub adapter is limited to private `newgit-integration-*` test repositories on `github.com`. There is no automatic remote sync or production identity system. Existing state uses absolute paths and worktree associations. Keep it in place and out of the Skill bundle.
