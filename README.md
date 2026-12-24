@@ -25,6 +25,8 @@ Open the project you're already working on and tell your assistant what you want
 
 > Keep the first and third changes. Leave the second one as it was.
 
+Your assistant keeps the second change for later and checks that your project on this computer matches your choice. If updating could overwrite your work, it stops and tells you what's still different.
+
 You can also undo a change later.
 
 > Undo the first change from yesterday. Keep the rest.

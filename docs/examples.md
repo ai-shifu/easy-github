@@ -22,6 +22,12 @@
 
 > I've decided against the second change. Close it and keep the history.
 
+## Check the project on this computer
+
+> Does the project I have open match what I picked? Just check for now.
+
+> Bring this folder up to date if it's safe. Keep my unfinished work.
+
 ## When you want to go back
 
 > I'd like to undo yesterday's change. Tell me what that would affect first.
