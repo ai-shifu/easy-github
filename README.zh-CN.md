@@ -23,6 +23,6 @@
 
 本机使用 Git 无需 GitHub 账号。安装不会改动项目。编辑、预览和交付文件都由原来的编程助手处理。Easy GitHub 不会自动保存每次编辑。
 
-写入 GitHub 需要你明确授权，目前仅支持[指定的私有测试仓库](skills/easy-github/references/zh-CN/github.md)。技能不代人批准，也不执行合并。
+**项目指令优先。** Easy GitHub 遵循项目中适用的 `AGENTS.md`、`CLAUDE.md`、贡献指南和 PR 模板，使用编程助手已获授权的 GitHub 工具。单独的[测试适配器](skills/easy-github/references/zh-CN/github.md)仍限指定的私有测试仓库。
 
 [安装遇到问题？](docs/zh-CN/installation.md) · [更多 Git 用法](docs/zh-CN/examples.md) · [开发与测试](CONTRIBUTING.zh-CN.md) · [MIT 许可证](LICENSE)

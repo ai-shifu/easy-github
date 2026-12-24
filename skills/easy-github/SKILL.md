@@ -10,6 +10,12 @@ English | [简体中文](references/zh-CN/skill.md)
 
 Use the user's language. Handle Git terminology, commands and identifiers yourself. Report the effect on their files, what stayed local and what reached GitHub. Preserve exact paths, refs and user content.
 
+## Project instructions take precedence
+
+Before planning work in a project, identify the repository and affected paths. Read the applicable `AGENTS.md`, `CLAUDE.md`, other project instructions and contribution guide. Check the relevant PR template and branch rules. Include instructions scoped to the directories being changed and recheck if the scope changes.
+
+**When a project rule conflicts with this Skill, follow the project rule.** Use the defaults below only for gaps. This applies to the workflow, branch and base, commit format, PR language, title, body, draft status, checks and review process. Follow the project's own scoping rules. If applicable rules still conflict, clarify only the decision that blocks progress. A template or instruction file does not grant account access or authorize unrelated actions.
+
 ## When to help
 
 Use the current assistant's Git and GitHub tools for the version-control part of a request. Intent can be clear from context without the word “Git”. When a request mixes coding and version control, do only the requested Git steps here. Leave editing, testing, previews, undoing an editor change and handing over files to Codex, Claude Code or the current host.
@@ -26,9 +32,9 @@ Installation or mentioning Easy GitHub does not enable a background workflow. Ne
 
 ## GitHub
 
-Use the host's read-only GitHub tools to check the requested repository, PR, exact head/base, checks and reviews. Distinguish local changes, pushed commits, an open PR, passing checks and human approval. Report only what you verified.
+For ordinary repositories, use the host's Git and GitHub tools within the authorized task and the project's workflow. Check the target repository, branch and existing PR first. Keep queries read-only and local-only requests local. Verify remote writes by reading back the PR, head and base. Distinguish pushed commits, PR status, checks and human approval. Never approve for another person or proactively merge.
 
-Remote writes need explicit authorization for the action and destination. This Skill's [GitHub adapter](references/github.md) only supports designated private `newgit-integration-*` test repositories on `github.com`. Preserve its delivery and exact-version checks. Never route around these restrictions. Explain unsupported requests and keep work local. Never approve on someone's behalf or merge.
+Managed test deliveries use the [experimental GitHub adapter](references/github.md) exclusively. It only supports designated private `newgit-integration-*` test repositories on `github.com`. Never bypass its repository, delivery or exact-version checks by switching tools. On refusal, keep the delivery local and explain the limit.
 
 ## Existing Easy GitHub records
 

@@ -23,6 +23,6 @@ Install or update Easy GitHub from https://github.com/ai-shifu/easy-github and r
 
 You can use Git locally without a GitHub account. Installation leaves the project alone. Editing, previews and file delivery stay with your usual assistant. Easy GitHub does not save every edit automatically.
 
-GitHub writes need explicit authorization and are currently limited to [designated private test repositories](skills/easy-github/references/github.md). The Skill never approves or merges pull requests.
+**Your project's instructions come first.** Easy GitHub follows the applicable `AGENTS.md`, `CLAUDE.md`, contribution guide and PR template. It uses your assistant's authorized GitHub tools. The separate [test adapter](skills/easy-github/references/github.md) remains restricted to designated private test repositories.
 
 [Installation help](docs/installation.md) · [More Git requests](docs/examples.md) · [Contributing](CONTRIBUTING.md) · [MIT license](LICENSE)
