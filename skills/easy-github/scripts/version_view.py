@@ -42,12 +42,8 @@ class _StaticPage(HTMLParser):
             self.output.append(text.replace("<", r"\3c ") if self.in_style else escape(text))
 
 
-def _preview_file(path, room):
-    if path.is_symlink() or not path.is_file() or path.stat().st_size > room:
-        return {}
-    with path.open("rb") as stream:
-        data = stream.read(room + 1)
-    if len(data) > room or b"\0" in data:
+def _content(path, data):
+    if data is None or b"\0" in data:
         return {}
     try:
         text = data.decode("utf-8-sig")
@@ -62,27 +58,40 @@ def _preview_file(path, room):
 
 
 def _files(root, budget):
-    paths = []
-    for parent, dirs, names in os.walk(root):
+    names = []
+    for parent, dirs, files in os.walk(root):
         dirs[:] = sorted(d for d in dirs if d.lower() != ".git")
-        paths.extend(Path(parent) / n for n in names if n.lower() != ".git")
-    # Reserve space for each version's home page before other project files.
-    def order(path):
-        name = path.relative_to(root).as_posix().lower()
+        names.extend((Path(parent) / n).relative_to(root).as_posix() for n in files if n.lower() != ".git")
+
+    def read(name, room):
+        path = root / name
+        if path.is_symlink() or not path.is_file() or path.stat().st_size > room:
+            return None
+        with path.open("rb") as stream:
+            data = stream.read(room + 1)
+        return data if len(data) <= room else None
+
+    return _listing(names, read, budget)
+
+
+def _listing(names, read, budget):
+    # The same limits apply to disk files and immutable Git blobs. Charge
+    # binary inputs too so discarded data cannot force unlimited reads.
+    def order(name):
+        name = name.lower()
         return (name not in ("index.html", "index.htm"), name != "readme.md", name)
 
     files = []
-    for path in sorted(paths, key=order)[:500]:
-        name = path.relative_to(root).as_posix()
-        content = _preview_file(path, min(budget, 256 * 1024)) if budget > 0 else {}
+    for name in sorted(names, key=order)[:500]:
+        data = read(name, min(budget, 256 * 1024)) if budget > 0 else None
+        content = _content(Path(name), data)
         cost = len(json.dumps(content, ensure_ascii=False).replace("<", r"\u003c").encode())
         if cost > budget:
             content = {}
-        else:
-            budget -= cost
+        budget -= max(len(data or b""), cost if content else 0)
         files.append({"name": name, **content})
     files.sort(key=lambda file: "html" not in file and "text" not in file)
-    return {"files": files, "omitted": len(paths) - len(files)}
+    return {"files": files, "omitted": len(names) - len(files)}
 
 
 def _prompts(number, draft, lang):
@@ -97,20 +106,26 @@ def _prompts(number, draft, lang):
 
 
 def render_preview(directory: Path, title: str, versions: list[dict], selected: str,
-                   language: str = "en") -> Path:
-    """Use only the named version folders. Never load user code into the viewer."""
+                   language: str = "en", *, saved_files=None) -> Path:
+    """Compare verified saved blobs and exported drafts without running user code."""
     if not versions or selected not in {item["id"] for item in versions}:
         raise ValueError("Choose a version from this task.")
     directory = Path(directory).resolve(strict=True)
     lang = "zh-CN" if language == "zh-CN" else "en"
     entries = []
     for number, item in enumerate(versions, 1):
-        root = Path(item["path"])
-        if root.is_symlink() or not root.is_dir() or root.resolve().parent != directory:
-            raise ValueError("Expected an exported version inside the preview directory.")
+        budget = 4 * 1024 * 1024 // len(versions)
+        if saved_files is not None and number < len(versions):
+            with saved_files(item) as (names, read):
+                listing = _listing(names, read, budget)
+        else:
+            root = Path(item["path"])
+            if root.is_symlink() or not root.is_dir() or root.resolve().parent != directory:
+                raise ValueError("Expected an exported version inside the preview directory.")
+            listing = _files(root, budget)
         entry = {key: item[key] for key in ("id", "kind", "label", "created_at")}
         entry["prompts"] = _prompts(number, item["kind"] == "draft", lang)
-        entries.append({**entry, **_files(root, 4 * 1024 * 1024 // len(versions))})
+        entries.append({**entry, **listing})
     data = json.dumps({"title": title, "versions": entries, "selected": selected,
                        "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds")},
                       ensure_ascii=False, separators=(",", ":")).replace("<", r"\u003c")

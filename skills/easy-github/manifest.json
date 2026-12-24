@@ -20,10 +20,10 @@
     "scripts/export_files.py": "7e3c78f4d833db1a7a673dcfbf22698f6d55db6babb12cf36383d82f498dcd2a",
     "scripts/folder_files.py": "0cc0f4ceb24ac4df87d9ef78cddce7b11b69192fbc1fdbddfe9bfa7ea0f699d4",
     "scripts/github_live.py": "e9f78953c45c6bd0058c2242bae607c6b9a827b6643301b1e5a8226b6f5f843a",
-    "scripts/local.py": "ca9b90ba64a3b015fe42fef687f62b394e4ee6731c70ca1309f3f81ffd4ed946",
+    "scripts/local.py": "0e9a5409df21838ba6a7b239c38035700642bf050f69cdbf24c63f95a0427622",
     "scripts/newgit.py": "a6876bc91e615f02cbcfa8ccdef9d03d9707c7ef9062916274560d5cb684ccec",
     "scripts/try_it.py": "58632e1b5eac3f3c974020ba5a51013b1e8ab156a3e226bf90e2031326e1bf22",
-    "scripts/version_view.py": "2ab22799e529c0f99042fe5c8ee430186fa65ecebc22a208f7029b969168430b"
+    "scripts/version_view.py": "4c0dabf79af8562159e3cc3d6a086549c99faa2320e61eb1df37aa42be3ae81a"
   },
   "runtime_source": "Development sources live in prototype/; rebuild with scripts/package_skill.py."
 }

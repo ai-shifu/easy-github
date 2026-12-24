@@ -105,28 +105,58 @@ class LocalVersions(Prototype):
         self._require(sha == version["sha"], "invalid_version", "The saved version changed.")
         return sha
 
+    def _blobs(self, version):
+        """Verify a stored version before using its paths, sizes or object IDs."""
+        sha = self._verified_commit(version)
+        entries = self._git("ls-tree", "-rlz", sha, raw=True).decode().split("\0")[:-1]
+        files = {}
+        for entry in entries:
+            header, name = entry.split("\t", 1)
+            mode, kind, oid, size = header.split()
+            self._require(mode in ("100644", "100755") and kind == "blob"
+                          and all(part.casefold() not in ("", ".", "..", ".git")
+                                  for part in name.split("/")),
+                          "invalid_version", "Unexpected file in saved version.")
+            files[name] = (mode, oid, int(size))
+        return files
+
+    @contextmanager
+    def _preview_files(self, version):
+        """Read only blobs selected by the viewer, without checking out history."""
+        files = self._blobs(version)
+        with subprocess.Popen(["git", "--git-dir", str(self.repo), "cat-file", "--batch"],
+                              stdin=subprocess.PIPE, stdout=subprocess.PIPE) as reader:
+            def read(name, room):
+                _, oid, size = files[name]
+                if size > room:
+                    return None
+                reader.stdin.write((oid + "\n").encode())
+                reader.stdin.flush()
+                header = reader.stdout.readline().split()
+                self._require(header == [oid.encode(), b"blob", str(size).encode()],
+                              "invalid_version", "Cannot preview a saved file.")
+                data = reader.stdout.read(size)
+                self._require(len(data) == size and reader.stdout.read(1) == b"\n",
+                              "invalid_version", "Incomplete preview file.")
+                return data
+
+            yield list(files), read
+            reader.stdin.close()
+            self._require(reader.wait() == 0, "invalid_version", "Could not read the preview.")
+
     def _extract(self, version, target):
         """Copy only regular blobs from a registered, immutable local version."""
-        sha = self._verified_commit(version)
-        # Text-mode subprocess pipes would silently change carriage returns in filenames.
-        entries = self._git("ls-tree", "-rz", sha, raw=True).decode().split("\0")[:-1]
-        if not entries:
+        blobs = self._blobs(version)
+        if not blobs:
             return
-        files = []
         with tempfile.TemporaryFile(dir=self.state) as request:
-            for entry in entries:
-                header, name = entry.split("\t", 1)
-                mode, kind, oid = header.split()
-                self._require(mode in ("100644", "100755") and kind == "blob"
-                              and all(part.casefold() not in ("", ".", "..", ".git")
-                                      for part in name.split("/")),
-                              "invalid_version", "Unexpected file in saved version.")
-                files.append((target / name, mode, oid))
+            for _, oid, _ in blobs.values():
                 request.write((oid + "\n").encode())
             request.seek(0)
             with subprocess.Popen(["git", "--git-dir", str(self.repo), "cat-file", "--batch"],
                                   stdin=request, stdout=subprocess.PIPE) as reader:
-                for path, mode, oid in files:
+                for name, (mode, oid, _) in blobs.items():
+                    path = target / name
                     header = reader.stdout.readline().split()
                     self._require(header[:2] == [oid.encode(), b"blob"] and len(header) == 3,
                                   "invalid_version", "Cannot read a saved file.")
@@ -239,14 +269,9 @@ class LocalVersions(Prototype):
                       "attempt": work["attempt"], "versions": rows, "draft_matches": matches,
                       "excluded": report["excluded"]}
             if preview:
-                pages = []
-                for index, version in enumerate(versions):
-                    path = Path(scratch) / str(index)
-                    path.mkdir()
-                    self._extract(version, path)
-                    pages.append(dict(version, path=path))
-                pages.append(dict(rows[-1], path=draft))
-                file = render_preview(Path(scratch), work["title"], pages, selected or "draft", language)
+                pages = [*versions, dict(rows[-1], path=draft)]
+                file = render_preview(Path(scratch), work["title"], pages, selected or "draft",
+                                      language, saved_files=self._preview_files)
                 destination = self.state / (self._id("preview") + ".html")
                 file.chmod(0o600)
                 file.rename(destination)
@@ -275,16 +300,16 @@ class LocalVersions(Prototype):
                               "version": target, "backup": saved, "previous_workspace": str(root),
                               "excluded": report["excluded"]}
                 self._save(data)
-                # Render the exact draft that was just saved or restored while the lock is held.
-                # A display failure must never cause an already recorded action to be repeated.
-                try:
-                    shown = self._view(work, Path(work["workspace"]), True, None, language)
-                    self._require(shown["fingerprint"] == result["version"]["fingerprint"],
-                                  "draft_changed", "The draft changed while preparing the preview.")
-                    result.update(preview=shown["preview"], fingerprint=shown["fingerprint"])
-                except (OSError, ValueError, PrototypeError) as error:
-                    result["preview_error"] = str(error)
-                return result
+            # Render the exact draft that was just saved or restored while the lock is held.
+            # A display failure must never cause an already recorded action to be repeated.
+            try:
+                shown = self._view(work, Path(work["workspace"]), True, None, language)
+                self._require(shown["fingerprint"] == result["version"]["fingerprint"],
+                              "draft_changed", "The draft changed while preparing the preview.")
+                result.update(preview=shown["preview"], fingerprint=shown["fingerprint"])
+            except (OSError, ValueError, PrototypeError) as error:
+                result["preview_error"] = str(error)
+            return result
 
 
 def bakery(language, tool, library=None):
