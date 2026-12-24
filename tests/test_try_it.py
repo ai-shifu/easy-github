@@ -16,7 +16,7 @@ class FirstExampleTests(unittest.TestCase):
         self.scripts = self.root / "安装 scripts"
         self.scripts.mkdir()
         source = Path(__file__).resolve().parents[1] / "prototype"
-        for script in ("try_it.py", "newgit.py"):
+        for script in ("try_it.py", "newgit.py", "local.py", "folder_files.py", "version_view.py"):
             shutil.copy(source / script, self.scripts)
         self.temp = self.root / "临时 目录"
         self.temp.mkdir()
@@ -55,6 +55,31 @@ class FirstExampleTests(unittest.TestCase):
         code, report = self.invoke(XDG_CONFIG_HOME=str(config.parent))
         self.assertEqual(code, 0, report)
         self.assertEqual(report["delivered"], "Welcome")
+
+    def test_incomplete_preview_is_not_reported_as_a_success(self):
+        (self.scripts / "version_view.py").write_text(
+            'def render_preview(directory, *args, **kwargs):\n'
+            '    output = directory / "index.html"\n'
+            '    output.write_text("Hello Welcome Draft")\n'
+            '    return output\n', encoding="utf-8")
+        code, report = self.invoke()
+        self.assertNotEqual(code, 0)
+        self.assertEqual(report["error"]["code"], "example_failed")
+        self.assertIn("preview", report["error"]["message"])
+
+    def test_example_checks_restoring_the_backup(self):
+        with (self.scripts / "local.py").open("a", encoding="utf-8") as script:
+            script.write("""
+real_extract = LocalVersions._extract
+def fail_on_backup(self, version, target):
+    if version["kind"] == "backup":
+        raise ValueError("Cannot read the backup.")
+    real_extract(self, version, target)
+LocalVersions._extract = fail_on_backup
+""")
+        code, report = self.invoke()
+        self.assertNotEqual(code, 0)
+        self.assertEqual(report["error"], {"code": "example_failed", "message": "Cannot read the backup."})
 
     def test_missing_git_and_failed_git_do_not_report_success_or_leave_files(self):
         code, report = self.invoke(PATH=str(self.root))

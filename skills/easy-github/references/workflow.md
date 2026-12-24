@@ -2,6 +2,8 @@
 
 English | [简体中文](zh-CN/workflow.md) · [Skill instructions](../SKILL.md)
 
+Use this only for explicit team handoffs and reviews. For a copy of the current files, personal saves, preview or recovery, follow [local versions](local.md). Keep local tasks separate from team deliveries. If the existing store was created for personal use, choose a separate team state directory for a committed baseline.
+
 Below, `<skill-directory>` is the installation directory containing `SKILL.md`. Call its `scripts/` using absolute paths so commands do not depend on the current working directory. Use IDs, attempts, SHAs, and workspace paths returned by the program. Commands return JSON; a nonzero exit code means the operation did not complete.
 
 ## Find the project first

@@ -15,10 +15,12 @@ import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
 NAME = "easy-github"
-VERSION = "0.1.4"
-RUNTIMES = ("newgit.py", "coders.py", "github_live.py", "try_it.py")
+VERSION = "0.2.0"
+RUNTIMES = ("newgit.py", "coders.py", "github_live.py", "try_it.py",
+            "folder_files.py", "version_view.py", "local.py")
 STATIC = (
     "SKILL.md", "LICENSE", "agents/openai.yaml", "references/workflow.md",
+    "references/local.md", "references/zh-CN/local.md",
     "references/coders.md", "references/github.md",
     "references/zh-CN/skill.md", "references/zh-CN/workflow.md",
     "references/zh-CN/coders.md", "references/zh-CN/github.md",

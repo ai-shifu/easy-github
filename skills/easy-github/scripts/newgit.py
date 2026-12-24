@@ -34,17 +34,18 @@ def _git_environment():
     return env
 
 
+def state_path(path):
+    # Non-strict resolve can silently leave a symlink loop on Python 3.13+.
+    try:
+        return path.resolve(strict=True)
+    except FileNotFoundError:
+        return path.resolve()
+    except (OSError, RuntimeError) as error:
+        raise PrototypeError("invalid_state", "Cannot resolve the saved project path.") from error
+
+
 def locate(directory: Path, state: Path | None = None):
     """Find a project's handoff directory without initializing or recovering it."""
-    def state_path(path):
-        # Non-strict resolve can silently leave a symlink loop on Python 3.13+.
-        try:
-            return path.resolve(strict=True)
-        except FileNotFoundError:
-            return path.resolve()
-        except (OSError, RuntimeError) as error:
-            raise PrototypeError("invalid_state", "Cannot resolve the saved project path.") from error
-
     if state is not None:
         # Normalize aliases like /tmp -> /private/tmp, but never follow a
         # link at the state directory itself.
@@ -77,7 +78,12 @@ def locate(directory: Path, state: Path | None = None):
         state = common.parent
     elif state is None:
         state = root.with_name(root.name + ".handoff")
-    result = {"state": str(state), "root": str(root), "head": head, "has_changes": changed}
+    return describe_location(root, state, workspace, head=head, has_changes=changed)
+
+
+def describe_location(root, state, workspace=False, **details):
+    """Read existing task metadata without opening or initializing the store."""
+    result = {"state": str(state), "root": str(root), **details}
     if state.is_relative_to(root):
         raise PrototypeError("invalid_state", "Choose a location outside the project.")
     if not workspace and not state.exists() and not state.is_symlink():
@@ -103,6 +109,8 @@ def locate(directory: Path, state: Path | None = None):
                     or str(expected) != item["workspace"] or state_path(expected) != expected):
                 raise ValueError
             task = {field: item[field] for field in ("id", "title", "workspace", "attempt", "latest_delivery")}
+            if "versions" in item:
+                task["saved_versions"] = len(item["versions"]) - 1
             if item["latest_delivery"]:
                 delivery = data["deliveries"][item["latest_delivery"]]
                 task["delivered_attempt"] = delivery["attempt"]
@@ -117,8 +125,8 @@ def locate(directory: Path, state: Path | None = None):
         result["work_id"] = current["id"]
     elif source != str(root):
         raise PrototypeError("wrong_state", "The existing folder belongs to a different project.")
-    else:
-        result["source_changed"] = data["source_head"] != head
+    elif "head" in details:
+        result["source_changed"] = data["source_head"] != details["head"]
     return {**result, "status": "existing", "source": source, "tasks": tasks}
 
 
@@ -144,18 +152,19 @@ class Prototype:
         Prototype._require(bool(value), "invalid_input", label + " is required")
         return value
 
-    def _git(self, *args, cwd=None, env=None, input=None):
+    def _git(self, *args, cwd=None, env=None, input=None, raw=False):
         command = ["git"]
         command += ["-C", str(cwd)] if cwd else ["--git-dir", str(self.repo)]
-        result = subprocess.run(command + list(args), input=input, text=True, encoding="utf-8",
+        result = subprocess.run(command + list(args), input=input, encoding=None if raw else "utf-8",
                                 stdout=subprocess.PIPE, stderr=subprocess.PIPE,
                                 env={**_git_environment(), **(env or {})})
         if result.returncode:
-            raise PrototypeError("git_error", result.stderr.strip() or result.stdout.strip())
-        return result.stdout.rstrip("\n")
+            message = result.stderr.strip() or result.stdout.strip()
+            raise PrototypeError("git_error", message.decode(errors="replace") if raw else message)
+        return result.stdout if raw else result.stdout.rstrip("\n")
 
     @contextmanager
-    def _locked(self, initializing=False):
+    def _locked(self, initializing=False, *, recover=True):
         self.state.mkdir(parents=True, exist_ok=True)
         with (self.state / "lock").open("a+", encoding="utf-8") as lock:
             fcntl.flock(lock, fcntl.LOCK_EX)
@@ -166,7 +175,8 @@ class Prototype:
                     path = self.state / "state.json"
                     self._require(path.is_file(), "not_initialized", "State is not initialized")
                     data = json.loads(path.read_text(encoding="utf-8"))
-                    self._recover_acceptance(data)
+                    if recover:
+                        self._recover_acceptance(data)
                     yield data
             finally:
                 fcntl.flock(lock, fcntl.LOCK_UN)
@@ -249,10 +259,7 @@ class Prototype:
                          and not prototype.repo.exists(), "already_initialized",
                          "State already contains a prototype or repository")
             head = prototype._git("rev-parse", "--verify", "HEAD^{commit}", cwd=source)
-            prototype._git("init", "--bare", str(prototype.repo), cwd=prototype.state)
-            prototype._git("symbolic-ref", "HEAD", cls.TEAM_REF)
-            prototype._git("config", "user.name", "Newgit Prototype")
-            prototype._git("config", "user.email", "prototype@localhost")
+            prototype._init_repo()
             prototype._git("fetch", "--no-tags", "--no-write-fetch-head", str(source),
                            head + ":" + cls.TEAM_REF)
             prototype._require(prototype._team() == head, "verification_failed",
@@ -260,6 +267,12 @@ class Prototype:
             prototype._save({"version": 1, "source": str(source), "source_head": head,
                              "works": {}, "deliveries": {}, "reviews": {}})
         return prototype
+
+    def _init_repo(self):
+        self._git("init", "--bare", str(self.repo), cwd=self.state)
+        self._git("symbolic-ref", "HEAD", self.TEAM_REF)
+        self._git("config", "user.name", "Newgit Prototype")
+        self._git("config", "user.email", "prototype@localhost")
 
     def _team(self):
         return self._git("rev-parse", "--verify", self.TEAM_REF + "^{commit}")
@@ -292,11 +305,22 @@ class Prototype:
             current = self._get(data, "deliveries", parent) if parent else None
         return None if dependency_in_team else dependency
 
-    def _new_attempt(self, work, base, onto_delivery_id=None):
+    def _new_attempt(self, work, base, onto_delivery_id=None, *, populate=None):
         number = work["attempt"] + 1
         workspace = self.state / "workspaces" / (work["id"] + "-a" + str(number))
         workspace.parent.mkdir(exist_ok=True)
-        self._git("worktree", "add", "--detach", str(workspace), base)
+        if populate:
+            self._require(not os.path.lexists(workspace), "invalid_workspace", "Draft folder already exists.")
+            self._git("worktree", "add", "--detach", "--no-checkout", str(workspace), base)
+            try:
+                self._git("read-tree", base, cwd=workspace)
+                populate(workspace)
+            except Exception:
+                # Only discard the unpublished, incomplete checkout we just created.
+                self._git("worktree", "remove", "--force", str(workspace))
+                raise
+        else:
+            self._git("worktree", "add", "--detach", str(workspace), base)
         attempt = {"attempt": number, "workspace": str(workspace), "base": base}
         if onto_delivery_id is not None:
             attempt.update(onto_delivery_id=onto_delivery_id, preview_only=True)
@@ -307,15 +331,17 @@ class Prototype:
         return {"id": work["id"], **attempt}
 
     def start(self, owner, tool, title):
-        owner, tool, title = [self._text(value, label) for value, label in
-                              ((owner, "owner"), (tool, "tool"), (title, "title"))]
+        work = self._new_work(owner, tool, title)
         with self._locked() as data:
-            work = {"id": self._id("w"), "owner": owner, "tool": tool, "title": title,
-                    "attempt": 0, "revision": 0, "attempts": [], "latest_delivery": None}
             result = self._new_attempt(work, self._team())
             data["works"][work["id"]] = work
             self._save(data)
             return result
+
+    def _new_work(self, owner, tool, title):
+        return {"id": self._id("w"), "owner": self._text(owner, "owner"),
+                "tool": self._text(tool, "tool"), "title": self._text(title, "title"),
+                "attempt": 0, "revision": 0, "attempts": [], "latest_delivery": None}
 
     @contextmanager
     def _index(self):

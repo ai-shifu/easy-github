@@ -1,47 +1,52 @@
 #!/usr/bin/env python3
-"""Try a local handoff with a temporary text file and simulated edits."""
+"""Try saving, previewing and restoring simulated edits in a temporary folder."""
 
 import json
 import os
 from pathlib import Path
 import shutil
-import subprocess
 import sys
 import tempfile
 
 
-def git(directory, *args):
-    result = subprocess.run(["git", "-C", str(directory), *args],
-                            capture_output=True, encoding="utf-8")
-    if result.returncode:
-        raise ValueError(result.stderr.strip() or "Git could not run the example.")
-    return result.stdout.rstrip("\n")
+def example(root):
+    from local import LocalVersions, find_folder, scan
 
-
-def example(root, manager):
     source = root / "original"
     source.mkdir()
-    git(source, "init", "-b", "example")
     title = source / "title.txt"
     title.write_text("Hello\n", encoding="utf-8")
-    git(source, "add", "title.txt")
-    git(source, "-c", "user.name=Example", "-c", "user.email=example@example.invalid",
-        "commit", "-m", "Example homepage title")
 
-    project = manager.initialize(source, root / "handoff")
-    task = project.start("example", "simulation", "Change the homepage title")
+    info = find_folder(source, root / "original.handoff")
+    project = LocalVersions(Path(info["state"]))
+    task = project.begin(info, scan(source)["fingerprint"], "Change the homepage title", "simulation")
     draft = Path(task["workspace"]) / title.name
+    if draft.read_bytes() != title.read_bytes():
+        raise ValueError("The working copy did not match the original.")
     draft.write_text("Welcome\n", encoding="utf-8")
-    delivery = project.submit(task["id"], task["attempt"], "Change the title", handoff=True)
+    info = find_folder(source, project.state)
+    saved = project.save_or_restore(info, task["id"], task["attempt"], handoff=True, label="Welcome")
     draft.write_text("Draft\n", encoding="utf-8")
+
+    preview = project.history(info, task["id"], preview=True)
+    page = Path(preview["preview"]).read_text(encoding="utf-8")
+    if not all(json.dumps(text + "\n") in page for text in ("Hello", "Welcome", "Draft")):
+        raise ValueError("The preview did not include all three titles.")
+    restored = project.save_or_restore(info, task["id"], task["attempt"], handoff=True,
+                                       version_id=saved["version"]["id"])
+    recovered = project.save_or_restore(info, task["id"], restored["attempt"], handoff=True,
+                                        version_id=restored["backup"]["id"])
+    if (Path(recovered["workspace"]) / title.name).read_bytes() != draft.read_bytes():
+        raise ValueError("The backup did not match the previous draft.")
 
     result = {
         "original": title.read_text(encoding="utf-8").rstrip("\n"),
-        "delivered": git(project.repo, "show", delivery["sha"] + ":title.txt"),
+        # Keep the original output key for installers. This version stays local.
+        "delivered": (Path(restored["workspace"]) / title.name).read_text(encoding="utf-8").rstrip("\n"),
         "draft": draft.read_text(encoding="utf-8").rstrip("\n"),
     }
     if result != {"original": "Hello", "delivered": "Welcome", "draft": "Draft"}:
-        raise ValueError("The original, delivery and draft did not match the expected titles.")
+        raise ValueError("The original, saved version and draft did not match the expected titles.")
     return {"status": "passed", "mode": "local_example", **result}
 
 
@@ -59,14 +64,14 @@ def main():
     os.environ.update(GIT_CONFIG_NOSYSTEM="1", GIT_ATTR_NOSYSTEM="1",
                       GIT_TEMPLATE_DIR="", GIT_ALLOW_PROTOCOL="file")
     sys.dont_write_bytecode = True
-    from newgit import Prototype, PrototypeError
+    from newgit import PrototypeError
 
     try:
         with tempfile.TemporaryDirectory(prefix="easy-github-example-") as directory:
             # Git reads per-user ignore and attributes files even when the
             # global config file is disabled. Give it a clean home as well.
             os.environ.update(HOME=directory, XDG_CONFIG_HOME=directory)
-            result = example(Path(directory), Prototype)
+            result = example(Path(directory))
     except (OSError, ValueError, PrototypeError) as error:
         return fail("example_failed", str(error))
     print(json.dumps(result))

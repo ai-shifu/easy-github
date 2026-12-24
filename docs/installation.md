@@ -1,112 +1,103 @@
-# Install Easy GitHub
+# Install or update Easy GitHub
 
 [English](installation.md) | [简体中文](zh-CN/installation.md)
 
-## Let your coding assistant install it
+Open **Codex** or **Claude Code** on your computer and send this one message. You can try it without opening a project, signing in to GitHub or typing commands.
 
-Copy the [first message in the README](../README.md#try-it-for-the-first-time) into Codex or Claude Code on your computer. An example is enough to get started. You can try it before you have a project or a GitHub account.
+```text
+Install or update Easy GitHub 0.2.0 in this assistant from https://github.com/ai-shifu/easy-github.
+If the homepage still shows an older version, use feat/beginner-onboarding.
+Follow the installation guide, run the example and check that this assistant recognizes Easy GitHub.
+Keep my edits and leave my projects alone.
+```
 
-If the Skill is already installed, try `$easy-github Show me the example` in Codex or `/easy-github Show me the example` in Claude Code.
+The assistant checks your Mac or Linux computer and reports what it installed, whether the example passed and whether the app recognizes Easy GitHub.
 
-### Steps for the assistant
+The example starts with a temporary folder. The original title stays `Hello`. The example saves `Welcome`, changes the draft to `Draft`, checks the local preview and restores both versions in turn. It cleans up afterwards. These edits are simulated locally. The example never calls an AI model or contacts GitHub.
 
-1. Identify the current app. Check for macOS or Linux, Git 2.31 or later, and Python 3.11 or later. If a requirement is missing, explain the one next step in the user's language. Ask before changing system software. No extra coding CLI, `gh`, sign-in or access to the user's project is needed.
-2. Use a fresh temporary checkout of [the public repository](https://github.com/ai-shifu/easy-github) outside the user's projects. Check for an existing Skill first. Preserve custom installations and links. Never install a second copy to get around a mismatch.
-3. In that checkout, run **one** command for the current app. Use a suitable Python interpreter if `python3` is too old.
+**If the app hasn't picked it up yet**, refresh the Skills list or open a new chat. In Codex, send `$easy-github Show me the example.` In Claude Code, send `/easy-github Show me the example.`
 
-   | App | Install and run the example |
+## Try your own folder
+
+Save your files in the editor first. Open just the folder you want to try. An ordinary folder works, even if you've never used Git.
+
+> Show me which files you'll copy and which you'll skip. Try changing the homepage heading in a copy. Keep the original and show me a local preview.
+
+Easy GitHub starts from the files saved on disk. Check the list before copying. Common secrets, ignored files, caches and links are skipped, but other private files may still be included. The preview lets you compare text and static pages. Ask in the chat to save a version or restore one while keeping your draft.
+
+Keep the original folder and the history folder where they are. For a standalone `Bakery` folder, look for `Bakery.handoff` beside it. Open the original again to continue in a new chat. Mention any custom history location. [Walk through the bakery example](examples.md).
+
+## Instructions for the assistant
+
+1. Identify the current app and check for existing installations. Check macOS or Linux, Git 2.31+ and Python 3.11+. Use a suitable installed interpreter if `python3` is older. If something is missing, explain the next step in the user's language and ask before changing system software. The example needs no other coding CLI, `gh`, sign-in or access to the user's project.
+2. Use a fresh temporary checkout of [the public repository](https://github.com/ai-shifu/easy-github) outside the user's projects. Prefer `main` if `skills/easy-github/manifest.json` shows 0.2.0 or later. While the change awaits merge, use `feat/beginner-onboarding` only if `main` is older. Verify the selected version and follow its installation guide. If neither has 0.2.0 or later, stop and report that.
+3. From the checkout root, run **only the command for the current app**.
+
+   | App | Install or update and run the example |
    |---|---|
    | Codex | `python3 scripts/install_skill.py --target codex --try-it` |
    | Claude Code | `python3 scripts/install_skill.py --target claude --try-it` |
 
-4. Report the actual outcome in plain language. `installed` or `unchanged` verifies the files. Only `example.status=passed` verifies the local example. Show the original, delivered and draft titles. This is a local simulation. If the app does not list the Skill yet, ask the user to open a new session and give the corresponding example prompt above. Clean up only the temporary checkout you created.
+4. Report three results separately, in the user's language.
 
-For Codex, `--try-it` also checks `~/.agents/skills/easy-github`. It can reuse an identical shared installation, including a link to an identical folder. It stops if there are competing copies, a broken link, or different files. Keep the existing files until the user chooses how to proceed.
+   | Check | What counts as success |
+   |---|---|
+   | Files | `installed`, `upgraded` or `unchanged`. Give the version and path. |
+   | Local example | `example.status=passed`. Show the original, saved version (`delivered`) and draft. Nothing was sent to anyone. |
+   | Current app | Check the Skills available in this session or verify an actual invocation. If you can't confirm discovery, say so and offer the refresh or new-chat step with the matching prompt above. |
+
+   `host_discovery=codex_cli_verified` only confirms that a newly launched Codex CLI found the Skill. Check the current session separately. The installer reports `unverified` for Claude Code, a custom `--dest`, a missing Codex CLI or an inconclusive check.
+
+5. Clean up only the temporary checkout you created. Leave existing links, custom files and any paths reported for inspection alone.
 
 ## Manual installation
 
 ### Requirements
 
-| Usage | Requirements |
-|---|---|
-| Local code management | macOS/Linux, Python 3.11 or newer, Git 2.31 or newer, and a local Git project with at least one commit |
-| Using the Skill in an AI tool | A tool that supports local Skills, such as Codex or Claude Code |
-| Optional external CLI runner | The Codex, Claude Code, or Copilot CLI you want to invoke, already installed and working |
-| GitHub test-repository integration | An authenticated `gh` CLI and a target test repository that meets the adapter's restrictions |
+Local versions need macOS or Linux, Python 3.11+ and Git 2.31+. The program uses `fcntl` for locking. Native Windows is unsupported. No additional Python packages are required. Use a UTF-8 terminal and locale.
 
-The program uses `fcntl` for state locking and does not support native Windows. No additional Python runtime dependencies are required. CI tests Python 3.11 and 3.13. Use a UTF-8 terminal and locale so non-ASCII paths and arguments are passed correctly.
+Team handoffs start from a Git project with a commit. The optional external runner needs a working Codex, Claude Code or Copilot CLI. The separate GitHub integration needs an authenticated `gh` CLI and a permitted test repository.
 
-### Install from the repository
+### From the repository
 
-Clone the default `main` branch:
+In a new directory outside your projects, check the version on `main`.
 
 ```bash
 git clone https://github.com/ai-shifu/easy-github.git
 cd easy-github
+python3 -c 'import json; print(json.load(open("skills/easy-github/manifest.json"))["version"])'
 ```
 
-### Codex
+Only if it's older than 0.2.0, run `git switch feat/beginner-onboarding` in this new checkout and check the version again. With 0.2.0 or later, run the command for your app in the table above.
+
+- **Codex** defaults to `~/.codex/skills/easy-github/`, or `$CODEX_HOME/skills/easy-github/` when configured. With `--try-it` it also checks for an existing shared installation at `~/.agents/skills/easy-github/` and uses it if present.
+- **Claude Code** uses `~/.claude/skills/easy-github/`. See [Claude Code Skills](https://code.claude.com/docs/en/skills).
+- **Another tool** needs its own verified Skill location and invocation syntax. Pass the absolute path to the final folder, including `easy-github`.
 
 ```bash
-python3 scripts/install_skill.py --target codex
+python3 scripts/install_skill.py --dest /absolute/path/to/skills/easy-github --try-it
 ```
 
-The default destination is `~/.codex/skills/easy-github/`. If `CODEX_HOME` is set, the installer uses its `skills/easy-github/` directory instead. The installer reports the actual destination.
+With `--try-it`, the installer reuses an exact match, including a link to an identical folder. It can upgrade an unmodified, recognized 0.1.2, 0.1.3 or 0.1.4 directory after verifying the official manifest and all files. It never upgrades through a Skill link. Omitting `--try-it` only installs or verifies files at the requested destination. It skips shared-location detection, upgrades and the example.
 
-Invoke `$easy-github` in Codex:
+### From an archive
 
-```text
-Use $easy-github to check this project's code collaboration state. Do not change application code yet.
-```
+[dist/easy-github.skill](../dist/easy-github.skill) is a ZIP archive. Rename a copy to `.zip` if needed. Extract the entire `easy-github/` folder into an unused Skill location. Check for `SKILL.md`, `scripts/`, `references/`, `manifest.json` and `LICENSE`. Keep project history, logs and credentials outside it.
 
-### Claude Code
-
-```bash
-python3 scripts/install_skill.py --target claude
-```
-
-The destination is `~/.claude/skills/easy-github/`. In Claude Code, use:
-
-```text
-/easy-github Help me prepare an isolated workspace for this change.
-```
-
-See the [official Claude Code documentation](https://code.claude.com/docs/en/skills) for its Skill location and invocation syntax. The Skill can manage work directly inside Claude Code. Authentication and availability of the optional runner still depend on your local environment.
-
-### Custom directory
-
-`--dest` specifies the final Skill directory, not its parent:
-
-```bash
-python3 scripts/install_skill.py --dest /absolute/path/to/skills/easy-github
-```
-
-For another tool that supports Skills, first check its installation directory and invocation syntax. Support for launching a coding CLI through the runner does not mean its native Skill has been installed.
-
-The installer validates the packaged files. If the destination already contains an identical installation, it makes no changes. If the contents differ, it stops to avoid overwriting your edits. Before upgrading, back up or move the old installation, then install the new version. Keep project state and workspaces outside the installation directory; do not overwrite or relocate them with the Skill.
-
-### Install the archive manually
-
-The repository provides [dist/easy-github.skill](../dist/easy-github.skill). It is a ZIP archive with a single top-level `easy-github/` folder.
-
-1. Download and extract the archive. If your archive tool does not recognize the extension, rename a copy to `.zip` first.
-2. Copy the entire `easy-github/` folder into your tool's Skills directory.
-3. Confirm that it contains `SKILL.md`, `scripts/`, `references/`, `manifest.json`, and `LICENSE`.
-
-Do not copy only `SKILL.md`, or place an existing project's state repository, logs, or credentials inside the Skill directory.
-
-## Verify the installation
-
-From the installed Skill directory, run the example with no project open:
+To check any installation, run this from the installed `easy-github/` folder.
 
 ```bash
 python3 scripts/try_it.py
 ```
 
-A successful result shows `"status": "passed"`, `Hello`, `Welcome` and `Draft`. The script creates a temporary local Git project, simulates edits, verifies the saved version and removes its temporary files. It does not run a model or contact GitHub.
+Look for `"status": "passed"`, `Hello`, `Welcome` and `Draft`. Check app recognition separately as described above.
 
-Open your own project when ready. The Skill can find the standard project folder and existing task directories. If you used a custom state directory, mention it when reopening the source project. See the [local workflow](../skills/easy-github/references/workflow.md) for details.
+## If installation stops
+
+- **Multiple copies, a broken link or different files** — Keep them in place. Ask the assistant to show the paths and differences before deciding what to keep. Avoid installing a second copy.
+- **Automatic upgrade unavailable** — The system or filesystem may not support a safe directory exchange. Keep the existing installation until you've inspected it and chosen how to proceed.
+- **Example failed or installation interrupted** — Read the reported paths. A new installation may still be present. After a failed upgrade, check whether the installer restored the previous version. If it lists two paths or a `previous_path`, inspect both before deleting anything. Fix the reported issue and retry the same command.
 
 ## Uninstall
 
-Once you no longer need the installation, delete the `easy-github/` folder reported by the installer. Do not delete project state directories or their workspaces. Uninstalling the Skill does not mean those changes have been accepted or backed up.
+Remove only the installed `easy-github/` directory reported by the installer. For a symbolic link, remove just the link. Keep the original project, history and drafts. [More on the local workflow](../skills/easy-github/references/local.md).
