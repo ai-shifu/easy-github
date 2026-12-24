@@ -113,7 +113,7 @@ class LocalVersions(Prototype):
         for entry in entries:
             header, name = entry.split("\t", 1)
             mode, kind, oid, size = header.split()
-            self._require(mode in ("100644", "100755") and kind == "blob"
+            self._require(mode in ("100644", "100755") and kind == "blob" and size.isdecimal()
                           and all(part.casefold() not in ("", ".", "..", ".git")
                                   for part in name.split("/")),
                           "invalid_version", "Unexpected file in saved version.")
@@ -172,17 +172,19 @@ class LocalVersions(Prototype):
                     path.chmod(0o700 if mode == "100755" else 0o600)
                 self._require(reader.wait() == 0, "invalid_version", "Could not read the full version.")
 
+    def _extract_verified(self, version, directory):
+        self._extract(version, directory)
+        self._require(scan(directory)["fingerprint"] == version["fingerprint"],
+                      "invalid_version", "Restored files did not match the saved version.")
+
     def _activate(self, work, version):
         # Preparing a fresh attempt leaves the previous workspace and its
         # excluded files in place. Preserving the base also preserves review rules.
         parent = self.state / "workspaces"
         self._require(not parent.is_symlink(), "invalid_state", "Unexpected workspace link.")
         base = work.get("base", version["sha"])
-        def populate(directory):
-            self._extract(version, directory)
-            self._require(scan(directory)["fingerprint"] == version["fingerprint"],
-                          "invalid_version", "Restored files did not match the saved version.")
-        result = self._new_attempt(work, base, work.get("onto_delivery_id"), populate=populate)
+        result = self._new_attempt(work, base, work.get("onto_delivery_id"),
+                                   populate=lambda directory: self._extract_verified(version, directory))
         work["active_version"] = version["id"]
         work.pop("before_edit", None)
         return result
@@ -258,14 +260,14 @@ class LocalVersions(Prototype):
         with self._task(info, work_id, attempt) as (data, work, root):
             version = next((v for v in reversed(work["versions"]) if v["fingerprint"] == fingerprint), None)
             with tempfile.TemporaryDirectory(dir=self.state) as scratch:
-                # A previously saved copy needs verification but no staging or new commit.
                 folder = Path(scratch)
+                if version:
+                    # A valid commit ref alone does not guarantee the files can be restored.
+                    self._extract_verified(version, folder)
                 report = scan(root, None if version else folder)
                 self._require(report["fingerprint"] == fingerprint, "draft_changed",
                               "The draft changed. Check it again before editing.")
-                if version:
-                    self._verified_commit(version)
-                else:
+                if not version:
                     version = self._version(work, folder, report, "checkpoint", "")
             # A later named save or a reused version can put this anywhere in history.
             if work.get("before_edit") != version["id"]:

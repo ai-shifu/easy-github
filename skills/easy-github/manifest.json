@@ -1,6 +1,6 @@
 {
   "name": "easy-github",
-  "version": "0.5.0",
+  "version": "0.5.1",
   "files_sha256": {
     "LICENSE": "a2a4694a1b299cc2058d2136215a36e64ee531846f8dac275ce6f984c34a08cd",
     "SKILL.md": "5af7fedc79ec23784bb117de477204c6a77a2b1b355c1a6f394bbf26e5973615",
@@ -18,7 +18,7 @@
     "scripts/export_files.py": "7725a38cdd9aea322ee1667efc89018a84433d652f6a77113493b301384073b0",
     "scripts/folder_files.py": "0cc0f4ceb24ac4df87d9ef78cddce7b11b69192fbc1fdbddfe9bfa7ea0f699d4",
     "scripts/github_live.py": "e9f78953c45c6bd0058c2242bae607c6b9a827b6643301b1e5a8226b6f5f843a",
-    "scripts/local.py": "ba78616baf40664889b23ece0e686710db9389d7b7abec7c934d9f792b0dff47",
+    "scripts/local.py": "67a0ae2fd54fcf5bcd431dbd20bb0e3c2c77ada4048bed53ef269fd4f8b16e1c",
     "scripts/newgit.py": "d26a7f2e793f924180bb1f2eca74b0871ce683669c42dee1c422622c1034f445",
     "scripts/try_it.py": "9d1e045e7b30ec3ec2a56dbf0d07cb08ebbcf744414dbedd5abceb81f4f8ac5a",
     "scripts/version_view.py": "e9b53f7f3f6302de140e5dffc8acb750b3305c88d88ec11466c5f56fc989af56"
