@@ -11,13 +11,12 @@ permissions:
 
 jobs:
   test:
-    name: Python ${{ matrix.python }} / ${{ matrix.os }}
+    name: Skill checks / ${{ matrix.os }}
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, macos-latest]
-        python: ['3.11', '3.13']
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
@@ -25,6 +24,6 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         with:
-          python-version: ${{ matrix.python }}
+          python-version: '3.13'
       - name: Check the installation directory and run offline tests
         run: python3 -m unittest discover -s tests -v
