@@ -20,9 +20,11 @@
 
 > What did you fix? Which suggestions did you skip, and why? What's still waiting for approval?
 
-## If nobody has reviewed the code
+## When choosing automatic AI code review
 
-> Could an AI tool I already use review these changes? Check what it would cost and what it could read before I decide.
+> A teammate already reviewed this change. Will an AI also review future changes automatically?
+
+> Check whether the coding assistant I'm using now can do that first. Look up other options too. Which one would you recommend given our budget and what it can read? Show me the setup guide before I decide.
 
 ## When you decide what to keep
 
