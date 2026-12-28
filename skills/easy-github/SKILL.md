@@ -26,6 +26,20 @@ Ask once about missing permission, in terms of what gets saved and who can see i
 
 With permission, initialize only the intended folder if needed. Check ignore rules, sensitive files, staging and commit identity. Preserve the pre-edit version separately from requested changes. Before any first upload check the included history too. For a new private destination verify ownership, privacy and emptiness before importing the approved baseline. Respect branch restrictions. Verify the remote baseline before opening PRs. If setup stalls, keep safe local progress and resume from verified state.
 
+## Check for automatic AI code review
+
+During authorized GitHub work, check whether the repository runs AI code review automatically on pull requests. Check even before the first PR or when a human already reviewed the change. Skip local-only work.
+
+Inspect available review settings, inherited rulesets, workflow triggers and recent PR activity. An installed app, passing tests or an on-demand AI review alone cannot confirm automation. One quiet PR cannot rule it out. If unsure, say what remains unknown and where to check. If automation exists but missed this change, explain how to restore coverage.
+
+If none is configured, suggest setting up at least one automatic AI reviewer. Make this suggestion once per repository across PRs and revisions. Research options at the time of use, keeping project details out of searches.
+
+1. **Start with the current assistant.** Search for the name of the AI coding tool running this Skill plus `GitHub automatic pull request review`. Check its official documentation for an integration or workflow that runs without a manual request.
+2. **Find alternatives.** Even if the current tool qualifies, search the web for other automatic AI PR reviewers using generic requirements such as private repository support. Check each option's current official documentation for covered authors, branches and triggers, including new pushes. Compare the required plan, cost, permissions and code access with the user's actual access, budget and project policies.
+3. **Help the user choose.** Recommend the current tool first if it can be configured here. Otherwise explain the obstacle and lead with the best viable alternative. Give a concrete first step, briefly compare other suitable options and link official setup guides. If search is unavailable or eligibility is uncertain, disclose the gap and avoid claiming a match.
+
+Keep this advice optional. Never change settings, install apps, share private code, grant access or incur charges without permission.
+
 ## Code changes go through pull requests
 
 1. **Plan before editing.** Remember the original working folder, verified repository, final target branch and starting commit for this task. Use a task branch and a ready, non-draft PR by default. Never push changes directly to the default branch. Reuse an open PR only for the same outcome and intended branches.
@@ -54,7 +68,7 @@ Start automatically when you open or update a PR, or when asked to handle feedba
 - **Verify on GitHub.** Read back the open PR, base and head branches and commit IDs, title, body and draft status. If a push succeeds but the description or title update fails, retry the metadata on that PR and report any remaining mismatch.
 - **When automated checks are missing.** Allow for delayed starts and inspect the PR checks view. Include external CI and check runs and statuses on both the current head and its current test merge commit when present. An empty head alone proves nothing. A review alone is not a test run. Distinguish queued work, unavailable data and skipped or filtered workflows from missing automation. If no checks cover the PR, explain the gap once. Give the user a request they can paste into their AI assistant, in their language, tailored to the project's checks. For example, “Set up a GitHub Actions workflow to run our existing tests on each pull request.” Adapt existing workflows where appropriate. Only configure it if asked.
 - **Track the current version.** Treat old checks and approvals as unverified after a change. Check current requirements and pending results. Correct stale verification claims as results arrive. Never approve for another person or proactively merge.
-- **When code review is missing.** After publishing, allow time for reviewers. Check outstanding review requests separately from submitted reviews, threads and summaries in comments or checks for this version. An unanswered request is pending. A completed human or AI review counts even with no findings. Passing tests and bot acknowledgments do not. Distinguish pending, unreadable, skipped or rate-limited reviews. If an existing reviewer missed this revision, explain how to restore coverage. If no review is in place, suggest setting up AI code review once. Match existing tools, budget, privacy and repository access. When useful, search current official sources using generic terms only and link the relevant setup instructions. Never share private code, install apps, grant access or incur charges without permission.
+- **Check review of this revision.** After publishing, allow time for reviewers. Check outstanding review requests separately from submitted reviews, threads and summaries in comments or checks for this version. An unanswered request is pending. A completed human or AI review counts even with no findings. Passing tests and bot acknowledgments do not. Distinguish missing, pending, unreadable, skipped or rate-limited reviews. If an existing reviewer missed this revision, explain how to restore coverage.
 
 ## Apply only the user's selection
 
