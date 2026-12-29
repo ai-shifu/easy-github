@@ -2,9 +2,13 @@
 
 [English](README.md) | [简体中文](README.zh-CN.md)
 
-**不用先学 Git 和 GitHub，也能用 AI 做出易于维护的代码库。**
+**用 GitHub 做开发，既让 AI 充分发挥，也减少人为疏漏。**
 
-Easy GitHub 是给 Codex、Claude Code 等 AI 编程助手用的 Skill。你照常说想改什么、想保留什么，助手按项目规范帮你用好 Git 和 GitHub。你不用记命令，也不用弄懂复杂的概念。
+Easy GitHub 是给 Codex、Claude Code 等 AI 编程助手用的 Skill。代码怎么写，留给模型自己发挥。用 Git 和 GitHub 时，Easy GitHub 只给助手必要的引导，让它帮你盯住容易疏忽的环节。
+
+比如，你看到测试都通过了，又让 AI 改了一行代码。**刚才通过测试的，还是上一版。** 助手把改动提交到 GitHub 后，不用你提醒，就会跟进新版的测试和评审。要不要采用这次改动，还是你决定。
+
+你照常用自己的话说想改什么、想保留什么。助手会遵守项目规范，你不用先学 Git 和 GitHub 的命令和术语。
 
 ## 用起来有什么不同
 

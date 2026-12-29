@@ -2,9 +2,13 @@
 
 [English](README.md) | [简体中文](README.zh-CN.md)
 
-**Let your AI assistant handle Git and GitHub so your codebase stays easy to maintain.**
+**Give your AI coding assistant room to solve the problem. Let it catch the GitHub details you might miss.**
 
-Easy GitHub is a skill for AI coding assistants like Codex and Claude Code. Tell your assistant what to change and what to keep. It follows your project's rules. You don't need to memorize commands or learn Git and GitHub terminology.
+Easy GitHub is a skill for AI coding assistants like Codex and Claude Code. The model decides how to write the code. Easy GitHub gives it just enough guidance to follow through on the steps people often overlook in Git and GitHub.
+
+Say all the tests pass. Then you ask your assistant to change one more line. **Those results are for the previous version.** Once your assistant pushes the change to GitHub, it follows up on tests and reviews for the new version without another prompt. You decide whether to keep the change.
+
+Tell your assistant what to change and what to keep in your own words. It follows your project's rules. You don't need to learn Git commands or GitHub terminology first.
 
 ## What gets easier
 
