@@ -2,9 +2,11 @@
 
 [English](examples.md) | [简体中文](zh-CN/examples.md) · [Install](../README.md#install)
 
-## If nothing checks your changes automatically
+## Getting changes checked automatically
 
-> What could GitHub check every time I submit a change? Suggest a first check that fits this project.
+> We haven't opened a pull request yet. What will GitHub check automatically when we do? If something is missing, suggest one useful check first.
+
+> GitHub says the formatting looks good. Did it run our tests too?
 
 > Set up GitHub to run our existing tests automatically whenever I submit a change for review.
 
