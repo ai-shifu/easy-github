@@ -38,4 +38,4 @@ https://github.com/ai-shifu/easy-github/tree/main/skills/easy-github
 
 > I want to undo one of yesterday's changes. Show me what changed first. Leave the files alone for now.
 
-[More examples](docs/examples.md) · [Contributing](CONTRIBUTING.md) · [MIT license](LICENSE)
+[More examples](docs/examples.md) · [MIT license](LICENSE)
