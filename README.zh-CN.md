@@ -38,4 +38,4 @@ https://github.com/ai-shifu/easy-github/tree/main/skills/easy-github
 
 > 昨天改了什么？我想撤回其中一项，先给我看看，别改文件。
 
-[更多用法](docs/zh-CN/examples.md) · [参与贡献](CONTRIBUTING.zh-CN.md) · [MIT 许可证](LICENSE)
+[更多用法](docs/zh-CN/examples.md) · [MIT 许可证](LICENSE)

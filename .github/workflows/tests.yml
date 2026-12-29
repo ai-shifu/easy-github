@@ -4,6 +4,7 @@ on:
   push:
     branches: [main]
     paths: &skill-inputs
+      - 'evals/**'
       - 'skills/easy-github/**'
       - 'LICENSE' # Compared with the Skill's bundled license.
       - 'tests/**'
